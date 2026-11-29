@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050705">
+<title>Admin Panel — Sigma Pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#050705;
+--sidebar:#080c08;
+--card:#0b100c;
+--green:#b6ff45;
+--green2:#71df27;
+--text:#f5f8f3;
+--muted:#89918a;
+--border:rgba(182,255,69,.13);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+background:var(--bg);color:var(--text);
+font-family:'Plus Jakarta Sans',sans-serif;
+min-height:100vh;
+}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+.app{min-height:100vh;display:flex}
+.sidebar{
+width:255px;position:fixed;inset:0 auto 0 0;
+background:var(--sidebar);
+border-right:1px solid #ffffff0c;
+padding:27px 18px;display:flex;flex-direction:column;
+z-index:20;transition:transform .3s;
+}
+.logo{font-size:23px;font-weight:900;padding:0 9px;margin-bottom:45px}
+.logo span{color:var(--green)}
+.logo-icon{
+display:inline-grid;place-items:center;width:32px;height:32px;
+border:1px solid var(--green);color:var(--green);
+border-radius:9px;margin-right:7px;
+}
+.side-label{
+font-size:9px;letter-spacing:2px;font-weight:900;
+color:#687368;padding:0 12px;margin-bottom:14px;
+}
+.side-nav{display:grid;gap:7px}
+.side-link{
+width:100%;display:flex;align-items:center;gap:13px;
+padding:13px 14px;border:1px solid transparent;
+border-radius:9px;background:transparent;color:#929b91;
+font-size:11px;font-weight:700;text-align:left;
+transition:.25s;
+}
+.side-link:hover,.side-link.active{
+background:#b6ff4510;border-color:var(--border);
+color:var(--green);
+}
+.side-icon{width:19px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto}
+.admin-profile{
+display:flex;align-items:center;gap:11px;
+padding:16px 8px;border-top:1px solid #ffffff10;
+margin-bottom:15px;
+}
+.admin-avatar{
+width:37px;height:37px;border-radius:11px;
+background:#b6ff4518;border:1px solid var(--border);
+display:grid;place-items:center;color:var(--green);font-weight:900;
+}
+.admin-profile b{font-size:11px;display:block}
+.admin-profile small{font-size:9px;color:var(--muted)}
+.main{margin-left:255px;width:calc(100% - 255px);min-height:100vh}
+.topbar{
+height:76px;border-bottom:1px solid #ffffff0c;
+display:flex;align-items:center;justify-content:space-between;
+padding:0 35px;background:#050705d9;
+position:sticky;top:0;z-index:10;backdrop-filter:blur(15px);
+}
+.topbar h2{font-size:15px}
+.topbar-right{display:flex;align-items:center;gap:15px}
+.live-status{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted)}
+.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green)}
+.btn{
+display:inline-flex;align-items:center;justify-content:center;
+gap:8px;padding:12px 18px;border-radius:9px;
+font-size:11px;font-weight:800;border:1px solid transparent;
+transition:.3s;cursor:pointer;
+}
+.btn-primary{background:var(--green);color:#071000}
+.btn-primary:hover{box-shadow:0 0 25px #b6ff4540;transform:translateY(-2px)}
+.btn-outline{background:transparent;border-color:var(--border);color:white}
+.btn-outline:hover{border-color:var(--green);color:var(--green)}
+.btn-danger{background:#ff444415;border-color:#ff444430;color:#ff8585}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.menu-toggle{display:none;background:none;color:white;border:0;font-size:24px}
+.content{padding:35px;max-width:1500px;margin:auto}
+.page-view{display:none}
+.page-view.active{display:block}
+.page-heading{margin-bottom:30px}
+.page-heading h1{font-size:27px;letter-spacing:-1px}
+.page-heading p{font-size:11px;color:var(--muted);margin-top:9px}
+.eyebrow{font-size:9px;letter-spacing:2px;font-weight:900;color:var(--green);margin-bottom:12px}
+.glass-card{
+background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+border:1px solid rgba(255,255,255,.075);
+border-radius:14px;padding:23px;
+}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:25px}
+.stat-card{position:relative;overflow:hidden}
+.stat-card:after{
+content:"";position:absolute;width:90px;height:90px;
+right:-35px;top:-35px;border-radius:50%;
+background:#b6ff4510;filter:blur(20px);
+}
+.stat-icon{
+width:40px;height:40px;display:grid;place-items:center;
+border:1px solid var(--border);border-radius:11px;
+background:#b6ff4510;color:var(--green);font-size:18px;
+}
+.stat-card p{font-size:10px;color:var(--muted);margin:18px 0 8px}
+.stat-card h3{font-size:27px;letter-spacing:-1px}
+.stat-card small{font-size:9px;color:var(--green)}
+.table-card{overflow:hidden;padding:0}
+.table-header{padding:22px 22px 15px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.table-header h3{font-size:13px}
+.table-wrap{width:100%;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:700px}
+th{
+padding:15px 20px;text-align:left;
+font-size:9px;letter-spacing:1px;text-transform:uppercase;
+color:var(--muted);background:#050805;
+border-top:1px solid #ffffff0b;border-bottom:1px solid #ffffff0b;
+}
+td{
+padding:16px 20px;font-size:10px;color:#c4ccc2;
+border-bottom:1px solid #ffffff09;white-space:nowrap;
+}
+tbody tr:hover{background:#b6ff4505}
+td strong{color:white;font-size:10px}
+.empty{text-align:center;padding:45px!important;color:var(--muted)}
+.status{
+display:inline-block;padding:6px 10px;border-radius:20px;
+font-size:9px;font-weight:900;text-transform:uppercase;
+}
+.status.active,.status.verified{color:var(--green);background:#b6ff4513}
+.status.pending{color:#ffcb69;background:#ffb52a15}
+.status.rejected,.status.failed{color:#ff8888;background:#ff444415}
+.row-actions{display:flex;gap:7px}
+.btn-sm{font-size:9px;padding:8px 11px}
+.form-card{max-width:750px}
+.form-card h3{font-size:15px;margin-bottom:23px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.field{margin-bottom:17px}
+.field.full{grid-column:1/-1}
+label{display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-bottom:9px}
+input,select{
+width:100%;padding:13px 14px;
+background:#050805;border:1px solid #ffffff17;
+border-radius:9px;color:white;font-size:11px;outline:none;
+}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #b6ff4510}
+input::placeholder{color:#697369}
+select option{background:#080c08}
+.form-message{font-size:11px;padding:12px;border-radius:8px;margin-top:15px;display:none}
+.form-message.success{display:block;color:var(--green);background:#b6ff4510;border:1px solid var(--border)}
+.form-message.error{display:block;color:#ff8585;background:#ff444414;border:1px solid #ff444430}
+.form-hint{font-size:10px;color:var(--muted);margin-top:9px;line-height:1.7}
+.promo-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:20px}
+.promo-code{color:var(--green);font-weight:900;font-size:12px;letter-spacing:1px}
+.modal{
+display:none;position:fixed;inset:0;z-index:100;
+background:#000d;backdrop-filter:blur(10px);
+align-items:center;justify-content:center;padding:20px;
+}
+.modal.open{display:flex}
+.modal-box{
+width:min(800px,100%);max-height:90vh;overflow:auto;
+background:#0b100c;border:1px solid var(--border);
+border-radius:15px;padding:22px;
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h3{font-size:14px}
+.modal-close{background:none;color:white;border:0;font-size:25px}
+.screenshot-img{max-width:100%;max-height:65vh;display:block;margin:auto;border-radius:8px;object-fit:contain}
+.screenshot-frame{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+.notice{padding:14px 16px;border-radius:9px;font-size:11px;margin-bottom:20px;display:none}
+.notice.error{display:block;background:#ff444414;color:#ff9292;border:1px solid #ff444430}
+.notice.success{display:block;background:#b6ff4510;color:var(--green);border:1px solid var(--border)}
+.loading{text-align:center;color:var(--green);padding:35px;font-size:11px}
+.sidebar-overlay{display:none}
+@media(max-width:1100px){
+.stats-grid{grid-template-columns:repeat(2,1fr)}
+.promo-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+.sidebar{transform:translateX(-100%)}
+.sidebar.open{transform:translateX(0)}
+.sidebar-overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:15}
+.main{margin-left:0;width:100%}
+.menu-toggle{display:block}
+.topbar{padding:0 18px}
+.content{padding:25px 17px}
+.topbar h2{font-size:13px}
+}
+@media(max-width:480px){
+.stats-grid{grid-template-columns:1fr 1fr;gap:10px}
+.stat-card{padding:16px}
+.stat-card h3{font-size:22px}
+.stat-card p{font-size:9px}
+.field-grid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.topbar-right .live-status{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+<a href="index.html" class="logo"><span class="logo-icon">Σ</span>SIGMA<span>PACK.</span></a>
+
+<div class="side-label">MAIN MENU</div>
+<nav class="side-nav">
+<button class="side-link active" data-page="dashboard">
+<span class="side-icon">▦</span> Dashboard
+</button>
+<button class="side-link" data-page="orders">
+<span class="side-icon">▤</span> Orders
+</button>
+<button class="side-link" data-page="buyers">
+<span class="side-icon">♙</span> Buyers
+</button>
+<button class="side-link" data-page="promos">
+<span class="side-icon">◇</span> Promo Codes
+</button>
+<button class="side-link" data-page="settings">
+<span class="side-icon">⚙</span> Settings
+</button>
+</nav>
+
+<div class="sidebar-bottom">
+<div class="admin-profile">
+<div class="admin-avatar">Σ</div>
+<div><b>Sigma Admin</b><small>Administrator</small></div>
+</div>
+<button class="side-link" id="logoutButton">
+<span class="side-icon">↗</span> Logout
+</button>
+</div>
+</aside>
+
+<div class="main">
+<header class="topbar">
+<div style="display:flex;align-items:center;gap:15px">
+<button class="menu-toggle" id="menuToggle">☰</button>
+<h2 id="pageTitle">Dashboard Overview</h2>
+</div>
+<div class="topbar-right">
+<div class="live-status"><span class="live-dot"></span> Admin Session</div>
+<button class="btn btn-outline" id="refreshButton">↻ Refresh</button>
+</div>
+</header>
+
+<main class="content">
+<div id="globalNotice" class="notice"></div>
+
+<section class="page-view active" id="view-dashboard">
+<div class="page-heading">
+<div class="eyebrow">OVERVIEW / ANALYTICS</div>
+<h1>Dashboard Overview</h1>
+<p>Monitor Sigma Pack orders, revenue and memberships.</p>
+</div>
+
+<div class="stats-grid">
+<div class="glass-card stat-card">
+<div class="stat-icon">♙</div>
+<p>Total Buyers</p>
+<h3 id="totalOrders">—</h3>
+<small>Registered accounts</small>
+</div>
+<div class="glass-card stat-card">
+<div class="stat-icon">₨</div>
+<p>Revenue PKR</p>
+<h3 id="revenue">—</h3>
+<small>Total revenue</small>
+</div>
+<div class="glass-card stat-card">
+<div class="stat-icon">✓</div>
+<p>Active Members</p>
+<h3 id="activeMembers">—</h3>
+<small>Verified memberships</small>
+</div>
+<div class="glass-card stat-card">
+<div class="stat-icon">◷</div>
+<p>Pending Orders</p>
+<h3 id="pendingOrders">—</h3>
+<small>Awaiting verification</small>
+</div>
+</div>
+
+<div class="glass-card">
+<div class="eyebrow">QUICK ACTIONS</div>
+<h3 style="font-size:16px;margin-bottom:10px">Manage Your Business</h3>
+<p style="font-size:11px;color:var(--muted);line-height:1.8;margin-bottom:22px">Verify customer payments, manage buyers and update membership settings from one place.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn btn-primary" data-goto="orders">Review Orders ↗</button>
+<button class="btn btn-outline" data-goto="buyers">View Buyers</button>
+<button class="btn btn-outline" data-goto="settings">Edit Settings</button>
+</div>
+</div>
+</section>
+
+<section class="page-view" id="view-orders">
+<div class="page-heading">
+<div class="eyebrow">TRANSACTIONS / VERIFICATION</div>
+<h1>Orders Management</h1>
+<p>Review payment screenshots and activate verified memberships.</p>
+</div>
+
+<div class="glass-card table-card">
+<div class="table-header">
+<h3>All Orders</h3>
+<button class="btn btn-outline btn-sm" id="ordersRefresh">↻ Reload Orders</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Buyer</th><th>Plan</th><th>Amount</th>
+<th>Promo</th><th>Status</th><th>Date</th><th>Actions</th>
+</tr>
+</thead>
+<tbody id="ordersBody">
+<tr><td colspan="7" class="empty">Loading orders...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="page-view" id="view-buyers">
+<div class="page-heading">
+<div class="eyebrow">CUSTOMERS / MEMBERS</div>
+<h1>Buyers</h1>
+<p>View registered Sigma Pack members and their account details.</p>
+</div>
+
+<div class="glass-card table-card">
+<div class="table-header">
+<h3>Registered Buyers</h3>
+<button class="btn btn-outline btn-sm" id="buyersRefresh">↻ Reload Buyers</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Name</th><th>Email</th><th>Status</th><th>Joined</th><th>Membership</th></tr>
+</thead>
+<tbody id="buyersBody">
+<tr><td colspan="5" class="empty">Loading buyers...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="page-view" id="view-promos">
+<div class="page-heading">
+<div class="eyebrow">MARKETING / DISCOUNTS</div>
+<h1>Promo Codes</h1>
+<p>Create and manage promotional discount codes.</p>
+</div>
+
+<div class="promo-grid">
+<div class="glass-card form-card">
+<h3>Create New Promo Code</h3>
+<form id="promoForm">
+<div class="field">
+<label for="promoCode">Promo Code</label>
+<input id="promoCode" type="text" placeholder="e.g. SIGMA20" required maxlength="40">
+</div>
+<div class="field">
+<label for="promoPercent">Discount Percentage (%)</label>
+<input id="promoPercent" type="number" min="1" max="100" placeholder="20" required>
+</div>
+<div class="field">
+<label for="promoMaxUses">Maximum Uses</label>
+<input id="promoMaxUses" type="number" min="1" placeholder="100" required>
+</div>
+<button class="btn btn-primary" type="submit" id="createPromoButton">Create Promo Code ↗</button>
+<div id="promoMessage" class="form-message"></div>
+</form>
+</div>
+
+<div class="glass-card table-card">
+<div class="table-header">
+<h3>Existing Promo Codes</h3>
+<button class="btn btn-outline btn-sm" id="promosRefresh">↻ Reload</button>
+</div>
+<div class="table-wrap">
+<table style="min-width:400px">
+<thead><tr><th>Code</th><th>Discount</th><th>Max Uses</th><th>Used</th><th>Status</th></tr></thead>
+<tbody id="promosBody">
+<tr><td colspan="5" class="empty">Loading promo codes...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<section class="page-view" id="view-settings">
+<div class="page-heading">
+<div class="eyebrow">CONFIGURATION / ACCOUNT</div>
+<h1>Settings</h1>
+<p>Manage your payment account and Telegram VIP invitation link.</p>
+</div>
+
+<div class="glass-card form-card">
+<h3>Payment & Channel Configuration</h3>
+<form id="settingsForm">
+<div class="field-grid">
+<div class="field full">
+<label for="settingAccountName">SadaPay Account Name</label>
+<input id="settingAccountName" type="text" placeholder="Yawar Abbas" required>
+</div>
+<div class="field full">
+<label for="settingAccountNumber">SadaPay Number</label>
+<input id="settingAccountNumber" type="text" placeholder="03XXXXXXXXX" required>
+</div>
+<div class="field full">
+<label for="settingTelegram">Telegram Channel Invite Link</label>
+<input id="settingTelegram" type="url" placeholder="https://t.me/+..." required>
+</div>
+</div>
+<button class="btn btn-primary" type="submit" id="saveSettingsButton">Save Settings ↗</button>
+<div id="settingsMessage" class="form-message"></div>
+<p class="form-hint">Yahi Telegram link active members ko unke dashboard mein dikhega.</p>
+</form>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+
+<div class="modal" id="screenshotModal">
+<div class="modal-box">
+<div class="modal-head">
+<h3>Payment Screenshot</h3>
+<button class="modal-close" id="closeModal" aria-label="Close">×</button>
+</div>
+<div class="screenshot-frame" id="screenshotFrame">No screenshot available.</div>
+</div>
+</div>
+
+<script>
+const CONFIG={
+API_BASE:"https://sigma-pack-sigmapack4-6141s-projects.vercel.app",
+
+ENDPOINTS:{
+stats:"/api/admin/stats",
+orders:"/api/admin/orders",
+buyers:"/api/admin/buyers",
+promos:"/api/admin/promos",
+createPromo:"/api/admin/promos",
+settings:"/api/admin/settings",
+
+// Order activation: PATCH /api/admin/orders/<id> with { status: "active" }
+activateOrder:id=>"/api/admin/orders/"+encodeURIComponent(id)
+},
+
+STORAGE:{
+adminToken:"sp_admin_token",
+memberToken:"sp_token"
+},
+
+ROUTES:{
+login:"login.html",
+home:"index.html"
+},
+
+METHODS:{
+saveSettings:"PUT",
+createPromo:"POST",
+activateOrder:"PATCH"
+}
+};
+
+const $=id=>document.getElementById(id);
+const token=localStorage.getItem(CONFIG.STORAGE.adminToken);
+const apiURL=path=>CONFIG.API_BASE+path;
+let ORDERS=[];
+
+function authHeaders(json=true){
+const headers={"Authorization":"Bearer "+token};
+if(json)headers["Content-Type"]="application/json";
+return headers;
+}
+
+function unwrap(data){
+return data?.data||data;
+}
+
+function getList(data){
+const value=unwrap(data);
+if(Array.isArray(value))return value;
+if(Array.isArray(value?.orders))return value.orders;
+if(Array.isArray(value?.buyers))return value.buyers;
+if(Array.isArray(value?.promos))return value.promos;
+if(Array.isArray(value?.items))return value.items;
+return [];
+}
+
+async function apiRequest(path,options={}){
+const response=await fetch(apiURL(path),{
+...options,
+headers:{
+...authHeaders(options.body!==undefined),
+...(options.headers||{})
+}
+});
+
+const data=await response.json().catch(()=>({}));
+
+if(response.status===401||response.status===403){
+localStorage.removeItem(CONFIG.STORAGE.adminToken);
+window.location.replace(CONFIG.ROUTES.login);
+throw new Error("Admin session expired. Please login again.");
+}
+
+if(!response.ok){
+throw new Error(data.message||data.error||"Request failed ("+response.status+").");
+}
+return data;
+}
+
+async function apiGet(path){
+return apiRequest(path,{method:"GET"});
+}
+
+async function apiPost(path,body){
+return apiRequest(path,{
+method:"POST",
+body:JSON.stringify(body)
+});
+}
+
+async function apiSave(path,body){
+return apiRequest(path,{
+method:CONFIG.METHODS.saveSettings,
+body:JSON.stringify(body)
+});
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#039;"
+}[char]));
+}
+
+function dateFormat(value){
+if(!value)return "—";
+const d=new Date(value);
+if(Number.isNaN(d.getTime()))return escapeHTML(value);
+return d.toLocaleDateString(undefined,{
+day:"numeric",month:"short",year:"numeric"
+});
+}
+
+function money(value){
+const n=Number(value);
+return Number.isFinite(n)?"Rs "+n.toLocaleString():"—";
+}
+
+function statusClass(status){
+const s=String(status||"pending").toLowerCase();
+if(["active","verified","approved","completed","paid"].includes(s))return "active";
+if(["rejected","failed","cancelled"].includes(s))return "rejected";
+return "pending";
+}
+
+function showNotice(message,type="success"){
+const el=$("globalNotice");
+el.textContent=message;
+el.className="notice "+type;
+el.style.display="block";
+window.scrollTo({top:0,behavior:"smooth"});
+setTimeout(()=>{el.style.display="none";},5000);
+}
+
+function showFormMessage(id,message,type){
+const el=$(id);
+el.textContent=message;
+el.className="form-message "+type;
+}
+
+function showLoading(tbody,columns,message="Loading..."){
+$(tbody).innerHTML=`<tr><td colspan="${columns}" class="empty">${escapeHTML(message)}</td></tr>`;
+}
+
+function logout(){
+localStorage.removeItem(CONFIG.STORAGE.adminToken);
+window.location.replace(CONFIG.ROUTES.login);
+}
+
+if(!token){
+window.location.replace(CONFIG.ROUTES.login);
+}
+
+/* NAVIGATION */
+const titles={
+dashboard:"Dashboard Overview",
+orders:"Orders Management",
+buyers:"Buyers Management",
+promos:"Promo Codes",
+settings:"Settings"
+};
+
+function navigate(page){
+if(!titles[page])return;
+
+document.querySelectorAll(".page-view").forEach(v=>v.classList.remove("active"));
+document.querySelectorAll(".side-link[data-page]").forEach(v=>v.classList.remove("active"));
+
+$("view-"+page).classList.add("active");
+document.querySelector(`[data-page="${page}"]`).classList.add("active");
+$("pageTitle").textContent=titles[page];
+
+$("sidebar").classList.remove("open");
+$("sidebarOverlay").classList.remove("show");
+
+if(page==="dashboard")loadStats();
+if(page==="orders")loadOrders();
+if(page==="buyers")loadBuyers();
+if(page==="promos")loadPromos();
+if(page==="settings")loadSettings();
+}
+
+document.querySelectorAll(".side-link[data-page]").forEach(button=>{
+button.addEventListener("click",()=>navigate(button.dataset.page));
+});
+
+document.querySelectorAll("[data-goto]").forEach(button=>{
+button.addEventListener("click",()=>navigate(button.dataset.goto));
+});
+
+$("menuToggle").addEventListener("click",()=>{
+$("sidebar").classList.toggle("open");
+$("sidebarOverlay").classList.toggle("show");
+});
+
+$("sidebarOverlay").addEventListener("click",()=>{
+$("sidebar").classList.remove("open");
+$("sidebarOverlay").classList.remove("show");
+});
+
+$("logoutButton").addEventListener("click",logout);
+
+/* DASHBOARD STATS — real API keys: { buyers, active_subs, pending_orders, revenue_pkr, tools_count } */
+async function loadStats(){
+try{
+const stats=unwrap(await apiGet(CONFIG.ENDPOINTS.stats));
+$("totalOrders").textContent=Number(stats.buyers??0).toLocaleString();
+$("revenue").textContent=Number(stats.revenue_pkr??0).toLocaleString();
+$("activeMembers").textContent=Number(stats.active_subs??0).toLocaleString();
+$("pendingOrders").textContent=Number(stats.pending_orders??0).toLocaleString();
+}catch(error){
+showNotice("Could not load dashboard statistics: "+error.message,"error");
+}
+}
+
+/* ORDERS — real API keys: { id, buyer_name, buyer_email, plan_name, price_pkr, promo_code, payment_screenshot, status, created_at } */
+async function loadOrders(){
+showLoading("ordersBody",7);
+
+try{
+ORDERS=getList(await apiGet(CONFIG.ENDPOINTS.orders));
+
+if(!ORDERS.length){
+$("ordersBody").innerHTML='<tr><td colspan="7" class="empty">No orders found.</td></tr>';
+return;
+}
+
+$("ordersBody").innerHTML=ORDERS.map((order,idx)=>{
+const status=order.status||"pending";
+const buyer=order.buyer_name||order.buyer_email||"Unknown";
+const plan=order.plan_name||"Lifetime Access";
+const amount=money(order.price_pkr);
+const promo=order.promo_code||"—";
+const date=dateFormat(order.created_at);
+
+return `
+<tr>
+<td><strong>${escapeHTML(buyer)}</strong></td>
+<td>${escapeHTML(plan)}</td>
+<td>${escapeHTML(amount)}</td>
+<td>${escapeHTML(promo)}</td>
+<td><span class="status ${statusClass(status)}">${escapeHTML(status)}</span></td>
+<td>${date}</td>
+<td>
+<div class="row-actions">
+<button class="btn btn-outline btn-sm" data-shot="${idx}">View Screenshot</button>
+${statusClass(status)==="pending"?
+`<button class="btn btn-primary btn-sm" data-activate="${escapeHTML(order.id)}">Verify — Activate</button>`:
+""}
+</div>
+</td>
+</tr>`;
+}).join("");
+
+$("ordersBody").querySelectorAll("[data-shot]").forEach(button=>{
+button.addEventListener("click",()=>openScreenshot(ORDERS[Number(button.dataset.shot)]?.payment_screenshot||""));
+});
+
+$("ordersBody").querySelectorAll("[data-activate]").forEach(button=>{
+button.addEventListener("click",()=>activateOrder(button.dataset.activate,button));
+});
+
+}catch(error){
+showLoading("ordersBody",7,"Unable to load orders: "+error.message);
+}
+}
+
+async function activateOrder(id,button){
+if(!id){
+showNotice("Order ID is missing.","error");
+return;
+}
+
+if(!confirm("Verify this payment and activate the member's lifetime access?"))return;
+
+button.disabled=true;
+button.textContent="Activating...";
+
+try{
+await apiRequest(CONFIG.ENDPOINTS.activateOrder(id),{
+method:CONFIG.METHODS.activateOrder,
+body:JSON.stringify({status:"active"})
+});
+showNotice("Order verified — membership activated.");
+await Promise.all([loadOrders(),loadStats()]);
+}catch(error){
+showNotice("Activation failed: "+error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent="Verify — Activate";
+}
+}
+
+/* SCREENSHOT — the API stores screenshots as data: URIs */
+function openScreenshot(url){
+const frame=$("screenshotFrame");
+frame.innerHTML="";
+
+if(!url){
+frame.textContent="No payment screenshot was attached to this order.";
+}else if(String(url).startsWith("data:image")||/^https?:\/\//i.test(String(url))){
+const img=document.createElement("img");
+img.className="screenshot-img";
+img.alt="Customer payment screenshot";
+img.src=url;
+img.onerror=()=>{
+frame.textContent="Unable to load screenshot.";
+};
+frame.appendChild(img);
+}else{
+frame.textContent="Invalid screenshot data.";
+}
+
+$("screenshotModal").classList.add("open");
+}
+
+$("closeModal").addEventListener("click",()=>$("screenshotModal").classList.remove("open"));
+$("screenshotModal").addEventListener("click",e=>{
+if(e.target===$("screenshotModal"))$("screenshotModal").classList.remove("open");
+});
+
+/* BUYERS — real API keys: { id, name, email, phone, created_at, active_plan, active_expires_at } */
+async function loadBuyers(){
+showLoading("buyersBody",5);
+
+try{
+const buyers=getList(await apiGet(CONFIG.ENDPOINTS.buyers));
+
+if(!buyers.length){
+$("buyersBody").innerHTML='<tr><td colspan="5" class="empty">No buyers found.</td></tr>';
+return;
+}
+
+$("buyersBody").innerHTML=buyers.map(buyer=>{
+const name=buyer.name||"—";
+const email=buyer.email||"—";
+const status=buyer.active_plan?"active":"pending";
+const joined=dateFormat(buyer.created_at);
+const plan=buyer.active_plan||"—";
+
+return `
+<tr>
+<td><strong>${escapeHTML(name)}</strong></td>
+<td>${escapeHTML(email)}</td>
+<td><span class="status ${statusClass(status)}">${escapeHTML(status)}</span></td>
+<td>${joined}</td>
+<td>${escapeHTML(plan)}</td>
+</tr>`;
+}).join("");
+
+}catch(error){
+showLoading("buyersBody",5,"Unable to load buyers: "+error.message);
+}
+}
+
+/* PROMO CODES — real API keys: { code, discount_percent, max_uses, used_count, active } */
+async function loadPromos(){
+showLoading("promosBody",5);
+
+try{
+const promos=getList(await apiGet(CONFIG.ENDPOINTS.promos));
+
+if(!promos.length){
+$("promosBody").innerHTML='<tr><td colspan="5" class="empty">No promo codes created yet.</td></tr>';
+return;
+}
+
+$("promosBody").innerHTML=promos.map(promo=>{
+const code=promo.code||"—";
+const percent=promo.discount_percent??0;
+const max=promo.max_uses??"—";
+const used=promo.used_count??0;
+const status=promo.active===false?"disabled":"active";
+
+return `
+<tr>
+<td><span class="promo-code">${escapeHTML(code)}</span></td>
+<td>${escapeHTML(percent)}%</td>
+<td>${escapeHTML(max)}</td>
+<td>${escapeHTML(used)}</td>
+<td><span class="status ${statusClass(status)}">${escapeHTML(status)}</span></td>
+</tr>`;
+}).join("");
+
+}catch(error){
+showLoading("promosBody",5,"Unable to load promo codes: "+error.message);
+}
+}
+
+$("promoForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const button=$("createPromoButton");
+button.disabled=true;
+button.textContent="Creating...";
+
+const payload={
+code:$("promoCode").value.trim().toUpperCase(),
+discount_percent:Number($("promoPercent").value),
+max_uses:Number($("promoMaxUses").value)
+};
+
+if(payload.discount_percent<1||payload.discount_percent>100||payload.max_uses<1){
+showFormMessage("promoMessage","Enter a valid percentage and maximum uses.","error");
+button.disabled=false;
+button.textContent="Create Promo Code ↗";
+return;
+}
+
+try{
+await apiPost(CONFIG.ENDPOINTS.createPromo,payload);
+showFormMessage("promoMessage","Promo code created successfully.","success");
+$("promoForm").reset();
+await loadPromos();
+}catch(error){
+showFormMessage("promoMessage",error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent="Create Promo Code ↗";
+}
+});
+
+/* SETTINGS — real API keys: { sadapay_name, sadapay_number, telegram_link } via PUT */
+async function loadSettings(){
+try{
+const settings=unwrap(await apiGet(CONFIG.ENDPOINTS.settings));
+$("settingAccountName").value=settings.sadapay_name||"";
+$("settingAccountNumber").value=settings.sadapay_number||"";
+$("settingTelegram").value=settings.telegram_link||"";
+}catch(error){
+showNotice("Unable to load settings: "+error.message,"error");
+}
+}
+
+$("settingsForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const button=$("saveSettingsButton");
+button.disabled=true;
+button.textContent="Saving...";
+
+const payload={
+sadapay_name:$("settingAccountName").value.trim(),
+sadapay_number:$("settingAccountNumber").value.trim(),
+telegram_link:$("settingTelegram").value.trim()
+};
+
+try{
+await apiSave(CONFIG.ENDPOINTS.settings,payload);
+showFormMessage("settingsMessage","Settings saved successfully.","success");
+}catch(error){
+showFormMessage("settingsMessage",error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent="Save Settings ↗";
+}
+});
+
+/* REFRESH BUTTONS */
+$("refreshButton").addEventListener("click",()=>{
+const active=document.querySelector(".page-view.active");
+if(active)navigate(active.id.replace("view-",""));
+});
+
+$("ordersRefresh").addEventListener("click",loadOrders);
+$("buyersRefresh").addEventListener("click",loadBuyers);
+$("promosRefresh").addEventListener("click",loadPromos);
+
+/* INITIAL LOAD */
+if(token){
+loadStats();
+}
+</script>
+</body>
+</html>
