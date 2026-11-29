@@ -91,7 +91,28 @@ footer p,footer a{font-size:10px;color:var(--muted)}
 <div class="success" id="memberSuccess"></div>
 </form>
 
-<div class="small-note" style="margin-top:20px">Don't have an account? <a href="signup.html">Create Account ↗</a><br><a href="index.html">← Back to the website</a></div>
+<div class="small-note" style="margin-top:20px">Don't have an account? <a href="signup.html">Create Account ↗</a><br><a href="#" id="forgotLink">Forgot your password?</a><br><a href="index.html">← Back to the website</a></div>
+
+<div id="verifyBox" hidden style="margin-top:22px">
+<label for="vCode">Email Verification Code</label>
+<input id="vCode" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code from your email">
+<p id="vDev" class="small-note" hidden>TEST MODE — email sending is not set up yet. Your code: <b id="vDevCode"></b></p>
+<button class="btn btn-primary submit" id="verifyBtn" type="button">Verify Email ↗</button>
+<div class="error" id="vError"></div>
+<div class="small-note"><a href="#" id="vResend">Resend code</a></div>
+</div>
+
+<div id="resetBox" hidden style="margin-top:22px">
+<label for="rCode">Password Reset Code</label>
+<input id="rCode" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code from your email">
+<label for="rPassword">New Password</label>
+<input id="rPassword" type="password" placeholder="New password (min 8 characters)" autocomplete="new-password">
+<p id="rDev" class="small-note" hidden>TEST MODE — email sending is not set up yet. Your code: <b id="rDevCode"></b></p>
+<button class="btn btn-primary submit" id="resetBtn" type="button">Set New Password ↗</button>
+<div class="error" id="rError"></div>
+<div class="success" id="rSuccess"></div>
+<div class="small-note"><a href="#" id="rResend">Resend reset code</a></div>
+</div>
 <form class="form-panel" id="adminForm">
 <label for="adminUsername">Username or Email</label>
 <input id="adminUsername" type="text" placeholder="Enter admin username or email" autocomplete="username" required>
@@ -184,6 +205,7 @@ $("memberSuccess").style.display="block";
 window.location.replace(CONFIG.REDIRECT.member);
 }catch(error){
 showError("memberError",error.message);
+if(error.message.includes("verify your email"))$("verifyBox").hidden=false;
 }finally{
 button.disabled=false;
 button.textContent="Login to Member Dashboard ↗";
@@ -213,6 +235,67 @@ showError("adminError",error.message);
 button.disabled=false;
 button.textContent="Login to Admin Panel ↗";
 }
+});
+
+async function apiPost(path,payload){
+const response=await fetch(apiURL(path),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+const data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.error||data.message||"Request failed. Please try again.");
+return data;
+}
+function memberEmail(){return $("memberEmail").value.trim();}
+
+$("forgotLink").addEventListener("click",async e=>{
+e.preventDefault();
+clearMessages("member");
+if(!memberEmail()){showError("memberError","Enter your email above first, then tap Forgot password.");return;}
+try{
+const data=await apiPost("/api/auth/forgot-password",{email:memberEmail()});
+$("resetBox").hidden=false;
+if(data.devCode){$("rDev").hidden=false;$("rDevCode").textContent=data.devCode;}
+$("memberSuccess").textContent="Reset code sent — check your email and enter it below.";
+$("memberSuccess").style.display="block";
+}catch(error){showError("memberError",error.message);}
+});
+
+$("rResend").addEventListener("click",async e=>{
+e.preventDefault();
+try{
+const data=await apiPost("/api/auth/forgot-password",{email:memberEmail()});
+if(data.devCode){$("rDev").hidden=false;$("rDevCode").textContent=data.devCode;}
+$("rSuccess").textContent="A new reset code has been sent.";
+$("rSuccess").style.display="block";
+}catch(error){showError("rError",error.message);}
+});
+
+$("resetBtn").addEventListener("click",async()=>{
+$("rError").style.display="none";
+try{
+await apiPost("/api/auth/reset-password",{email:memberEmail(),code:$("rCode").value.trim(),password:$("rPassword").value});
+$("rSuccess").textContent="Password changed! Now log in with your new password.";
+$("rSuccess").style.display="block";
+}catch(error){showError("rError",error.message);}
+});
+
+$("verifyBtn").addEventListener("click",async()=>{
+$("vError").style.display="none";
+try{
+const data=await apiPost("/api/auth/verify-email",{email:memberEmail(),code:$("vCode").value.trim()});
+if(!data.token)throw new Error("Server did not return an authentication token.");
+localStorage.setItem(CONFIG.STORAGE.memberToken,data.token);
+if(data.user)localStorage.setItem("sp_user",JSON.stringify(data.user));
+window.location.replace(CONFIG.REDIRECT.member);
+}catch(error){showError("vError",error.message);}
+});
+
+$("vResend").addEventListener("click",async e=>{
+e.preventDefault();
+try{
+const data=await apiPost("/api/auth/resend-code",{email:memberEmail(),purpose:"verify"});
+if(data.devCode){$("vDev").hidden=false;$("vDevCode").textContent=data.devCode;}
+$("memberSuccess").textContent="A new verification code has been sent.";
+$("memberSuccess").style.display="block";
+}catch(error){showError("vError",error.message);}
 });
 
 $("year").textContent=new Date().getFullYear();

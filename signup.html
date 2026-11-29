@@ -89,6 +89,16 @@ footer p,footer a{font-size:10px;color:var(--muted)}
 <div class="success" id="suSuccess"></div>
 </form>
 
+<div id="verifyBox" hidden>
+<h3 style="font-size:19px;margin-bottom:8px">Verify Your Email</h3>
+<p style="font-size:12px;color:var(--muted);line-height:1.8">We sent a 6-digit code to <b id="verifyEmail" style="color:var(--text)"></b>. Enter it below to activate your account.</p>
+<p id="devCodeNote" class="small-note" hidden>TEST MODE — email sending is not set up yet. Your code: <b id="devCodeVal"></b></p>
+<label for="vCode">Verification Code</label>
+<input id="vCode" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code">
+<div class="error" id="vError"></div>
+<button id="verifyBtn" class="btn btn-primary" type="button" style="width:100%">Verify &amp; Continue ↗</button>
+<div class="small-note"><a href="#" id="resendLink">Resend code</a> · <a href="login.html">Back to login</a></div>
+</div>
 <div class="small-note">Already have an account? <a href="login.html">Log in</a><br>Your account is completely free — you only pay when placing an order.</div>
 </div>
 </main>
@@ -136,21 +146,47 @@ password:$("suPassword").value
 };
 const phone=$("suPhone").value.trim();
 if(phone)payload.phone=phone;
-await post("/api/auth/signup",payload);
-// Signup sets a cookie but returns no token — log in to get the panel token.
-const data=await post("/api/auth/login",{email:payload.email,password:payload.password});
-if(!data.token)throw new Error("Account created — please log in from the Login page.");
-localStorage.setItem("sp_token",data.token);
-if(data.user)localStorage.setItem("sp_user",JSON.stringify(data.user));
-$("suSuccess").textContent="Account created! Taking you to your dashboard...";
-$("suSuccess").style.display="block";
-window.location.replace("dashboard.html");
+const data=await post("/api/auth/signup",payload);
+if(data.verification_required){
+pendingEmail=payload.email;
+$("signupForm").hidden=true;
+$("verifyBox").hidden=false;
+$("verifyEmail").textContent=payload.email;
+if(data.devCode){$("devCodeNote").hidden=false;$("devCodeVal").textContent=data.devCode;}
+return;
+}
+throw new Error("Unexpected response — please log in from the Login page.");
 }catch(error){
 $("suError").textContent=error.message;
 $("suError").style.display="block";
 }finally{
 btn.disabled=false;
 btn.textContent="Create My Account ↗";
+}
+});
+
+let pendingEmail="";
+$("verifyBtn").addEventListener("click",async()=>{
+$("vError").style.display="none";
+try{
+const data=await post("/api/auth/verify-email",{email:pendingEmail,code:$("vCode").value.trim()});
+if(!data.token)throw new Error("Verification failed — please try again.");
+localStorage.setItem("sp_token",data.token);
+if(data.user)localStorage.setItem("sp_user",JSON.stringify(data.user));
+window.location.replace("dashboard.html");
+}catch(error){
+$("vError").textContent=error.message;
+$("vError").style.display="block";
+}
+});
+$("resendLink").addEventListener("click",async e=>{
+e.preventDefault();
+try{
+const data=await post("/api/auth/resend-code",{email:pendingEmail,purpose:"verify"});
+if(data.devCode){$("devCodeNote").hidden=false;$("devCodeVal").textContent=data.devCode;}
+}catch(error){
+$("vError").textContent=error.message;
+$("vError").style.display="block";
 }
 });
 
