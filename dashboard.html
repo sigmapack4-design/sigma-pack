@@ -74,6 +74,11 @@ main{padding:65px 0 100px;min-height:calc(100vh - 160px)}
 .notif-item small{font-size:9px;color:var(--green)}
 .checkout-input{width:100%;padding:12px 13px;background:#050805;border:1px solid #ffffff17;border-radius:9px;color:white;font:inherit;font-size:11px;outline:none;margin-top:8px}
 .checkout-input:focus{border-color:var(--green)}
+.menu-wrap{position:relative}
+.panel-menu{position:absolute;top:52px;right:0;width:250px;background:linear-gradient(145deg,#111911,#080c08);border:1px solid var(--border);border-radius:14px;padding:10px;z-index:200;box-shadow:0 24px 60px #000a}
+.panel-menu a,.panel-menu button{display:flex;width:100%;padding:12px 13px;border-radius:9px;font-size:12px;font-weight:700;color:var(--text);background:none;border:0;cursor:pointer;text-align:left;font-family:inherit}
+.panel-menu a:hover,.panel-menu button:hover{background:#b6ff4512;color:var(--green)}
+.panel-menu .pm-sep{height:1px;background:#ffffff10;margin:7px 4px}
 .help-card{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:22px}
 .help-card h3{font-size:14px;margin-bottom:7px}
 .help-card p{font-size:11px;color:var(--muted)}
@@ -101,7 +106,22 @@ main{padding:45px 0 70px}
 <a href="index.html#catalog">Catalog</a>
 <a href="index.html#faq">Support</a>
 </div>
+<div style="display:flex;gap:10px;align-items:center">
+<div class="menu-wrap">
+<button class="btn btn-primary" id="menuBtn">☰ Menu</button>
+<div class="panel-menu" id="panelMenu" hidden>
+<a href="index.html">← Website Home</a>
+<a href="#sec-membership">My Membership</a>
+<a href="#orderBox">Checkout / Order</a>
+<a href="#notifCard">Notifications</a>
+<a href="#sec-password">Change Password</a>
+<a href="#sec-support">WhatsApp Support</a>
+<div class="pm-sep"></div>
+<button id="menuLogout">Logout ↗</button>
+</div>
+</div>
 <button class="btn btn-outline" id="logoutTop">Logout ↗</button>
+</div>
 </nav>
 
 <main class="container">
@@ -113,12 +133,11 @@ main{padding:45px 0 70px}
 <h1>Welcome, <span id="memberName" style="color:var(--green)">Member</span>!</h1>
 <p>Manage your Sigma Pack membership and access your VIP community.</p>
 </div>
-<button class="btn btn-outline" id="logout">Logout ↗</button>
 </div>
 
 <div id="errorBox" class="error"></div>
 
-<section class="glass-card membership">
+<section class="glass-card membership" id="sec-membership">
 <div class="membership-top">
 <div>
 <div class="section-label">YOUR MEMBERSHIP</div>
@@ -175,9 +194,11 @@ main{padding:45px 0 70px}
 </div>
 <label for="promoInput" style="display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-top:16px">Promo Code (agar hai to — admin se milta hai)</label>
 <input id="promoInput" class="checkout-input" type="text" placeholder="e.g. SIGMA20" style="margin-top:8px">
+<label for="shotFileEarly" style="display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-top:16px">Payment Screenshot — payment karke yahin attach karein</label>
+<input id="shotFileEarly" class="checkout-input" type="file" accept="image/*">
 <button id="placeOrderBtn" class="btn btn-primary" style="width:100%;margin-top:16px">Place Order ↗</button>
 <p class="payment-note">
-Pehle SadaPay par payment bhejein, phir order lagayein aur isi page par screenshot upload kar dein. Verify hote hi membership active ho jayegi — notification bhi milega.
+Pehle SadaPay par payment bhejein, screenshot upar attach karein, phir Place Order dabayein. Verify hote hi membership active ho jayegi — notification bhi milega.
 </p>
 </div>
 <div id="orderPendingState" hidden>
@@ -205,7 +226,7 @@ Pehle SadaPay par payment bhejein, phir order lagayein aur isi page par screensh
 </div>
 </section>
 
-<div class="glass-card pw-card">
+<div class="glass-card pw-card" id="sec-password">
 <h3>Change Password</h3>
 <p>Apna password badlein — current password lazmi hai.</p>
 <form id="pwForm">
@@ -227,7 +248,7 @@ Pehle SadaPay par payment bhejein, phir order lagayein aur isi page par screensh
 <p id="pushNote" style="font-size:10px;color:var(--muted);margin-top:10px;line-height:1.7">ON karne se order active hone aur nayi announcements ki notification seedha aapke phone/browser par milegi.</p>
 </div>
 
-<div class="glass-card help-card">
+<div class="glass-card help-card" id="sec-support">
 <div>
 <h3>Need Help?</h3>
 <p>Contact Sigma Pack support if you have any membership questions.</p>
@@ -311,7 +332,6 @@ localStorage.removeItem(CONFIG.STORAGE.memberToken);
 window.location.replace(CONFIG.ROUTES.login);
 }
 
-$("logout").addEventListener("click",logout);
 $("logoutTop").addEventListener("click",logout);
 $("copyNumber").addEventListener("click",async()=>{
 try{
@@ -444,6 +464,29 @@ $("ordId").textContent=String(id).slice(0,8)+"...";
 $("ordAmount").textContent="Rs "+Number(amount||1000).toLocaleString();
 }
 
+function compressImage(file){
+return new Promise((resolve,reject)=>{
+const img=new Image();
+const url=URL.createObjectURL(file);
+img.onload=()=>{
+const scale=Math.min(1,1100/Math.max(img.width,img.height));
+const canvas=document.createElement("canvas");
+canvas.width=Math.round(img.width*scale);
+canvas.height=Math.round(img.height*scale);
+canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+URL.revokeObjectURL(url);
+resolve(canvas.toDataURL("image/jpeg",0.82));
+};
+img.onerror=reject;
+img.src=url;
+});
+}
+
+async function uploadShot(orderId,file){
+const dataUrl=await compressImage(file);
+await apiSend("/api/orders/"+orderId+"/screenshot","POST",{image:dataUrl});
+}
+
 $("placeOrderBtn").addEventListener("click",async()=>{
 const btn=$("placeOrderBtn");
 btn.disabled=true;
@@ -459,7 +502,16 @@ if(promo)payload.promo_code=promo;
 const res=await apiSend("/api/orders","POST",payload);
 const order=res.order||{};
 showPendingOrder(order.id,order.price_pkr);
+const earlyFile=$("shotFileEarly").files[0];
+if(earlyFile){
+btn.textContent="Screenshot upload ho raha hai...";
+await uploadShot(order.id,earlyFile);
+$("shotUploadArea").hidden=true;
+$("shotSuccess").hidden=false;
+orderMsg("Order lag gaya aur screenshot bhi upload ho gaya! Verification ke baad access active ho jayega.","success");
+}else{
 orderMsg("Order lag gaya! Ab neeche screenshot upload kar dein.","success");
+}
 }catch(error){
 orderMsg(error.message,"error");
 }finally{
@@ -476,22 +528,7 @@ if(!file){orderMsg("Pehle screenshot wali image choose karein.","error");return;
 btn.disabled=true;
 btn.textContent="Upload ho raha hai...";
 try{
-const dataUrl=await new Promise((resolve,reject)=>{
-const img=new Image();
-const url=URL.createObjectURL(file);
-img.onload=()=>{
-const scale=Math.min(1,1100/Math.max(img.width,img.height));
-const canvas=document.createElement("canvas");
-canvas.width=Math.round(img.width*scale);
-canvas.height=Math.round(img.height*scale);
-canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-URL.revokeObjectURL(url);
-resolve(canvas.toDataURL("image/jpeg",0.82));
-};
-img.onerror=reject;
-img.src=url;
-});
-await apiSend("/api/orders/"+currentOrderId+"/screenshot","POST",{image:dataUrl});
+await uploadShot(currentOrderId,file);
 $("shotUploadArea").hidden=true;
 $("shotSuccess").hidden=false;
 orderMsg("Screenshot upload ho gaya.","success");
@@ -546,6 +583,16 @@ $("pushBtn").textContent="Notifications ON Hain ✓";
 note.textContent="ON nahi ho sakin: "+error.message;
 }
 });
+
+$("menuBtn").addEventListener("click",e=>{
+e.stopPropagation();
+$("panelMenu").hidden=!$("panelMenu").hidden;
+});
+document.addEventListener("click",e=>{
+if(!$("panelMenu").hidden&&!e.target.closest(".menu-wrap"))$("panelMenu").hidden=true;
+});
+$("panelMenu").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{$("panelMenu").hidden=true;}));
+$("menuLogout").addEventListener("click",logout);
 
 $("year").textContent=new Date().getFullYear();
 init();
