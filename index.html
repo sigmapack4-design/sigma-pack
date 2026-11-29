@@ -248,6 +248,15 @@ footer p{font-size:10px;color:var(--muted)}
 @media (max-width:650px){.ft3{display:none}.ft2{top:6%}.ft4{bottom:9%}.ft6{top:auto;bottom:26%}}
 
 
+.top-banner{position:relative;z-index:80;background:linear-gradient(90deg,#0c1403,#152206,#0c1403);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:9px 18px;overflow:hidden}
+.tb-marquee{flex:1;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.tb-track{display:inline-flex;animation:tbScroll 26s linear infinite;will-change:transform}
+.tb-track span{padding-right:56px;font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--green);text-transform:uppercase}
+@keyframes tbScroll{to{transform:translateX(-50%)}}
+.tb-count{flex:none;font-size:12px;font-weight:900;color:#fff;background:#b6ff4514;border:1px solid var(--border);border-radius:9px;padding:6px 12px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.tb-count b{color:var(--green)}
+@media(max-width:640px){.top-banner{flex-direction:column;gap:7px;padding:9px 10px}.tb-count{font-size:11px}}
+
 /* USER FIXES: side-shift khatam, bada text, center + bade cards */
 html,body{overflow-x:hidden;overflow-x:clip}
 .hero-sub{font-size:16.5px!important}
@@ -336,6 +345,10 @@ html,body{overflow-x:hidden;overflow-x:clip}
 </head>
 
 <body>
+<div id="topBanner" class="top-banner" hidden>
+<div class="tb-marquee"><div class="tb-track"><span id="tbTextA"></span><span id="tbTextB"></span></div></div>
+<div class="tb-count" id="tbCount">Loading...</div>
+</div>
 <div class="glow one"></div>
 <div class="glow two"></div>
 
@@ -529,7 +542,7 @@ html,body{overflow-x:hidden;overflow-x:clip}
     <div class="price-card reveal" data-anim="bottom">
       <div class="popular">✦ BEST VALUE · LIFETIME DEAL</div>
       <h3>Lifetime Access</h3>
-      <div class="price">Rs 1,000</div>
+      <div class="price" data-dyn-price>Rs 1,000</div>
       <div class="price-sub">One-time payment · No monthly charges</div>
 
       <div class="price-divider"></div>
@@ -839,6 +852,49 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 <script>
 try{fetch("https://sigma-pack-sigmapack4-6141s-projects.vercel.app/api/analytics/event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:location.pathname,ref:document.referrer}),keepalive:true}).catch(function(){})}catch(e){}
+</script>
+<script>
+(function(){
+var API="https://sigma-pack-sigmapack4-6141s-projects.vercel.app";
+var cfg={on:true,text:"LIMITED OFFER \u2014 Lifetime Access Sirf Rs 1,000 \u00b7 1100+ Premium Tools \u00b7 145+ Members \u00b7 One-Time Payment, Lifetime Access",end:"2026-12-06T23:59:59+05:00"};
+function pad(n){return (n<10?"0":"")+n;}
+function tick(){
+var target=new Date(cfg.end).getTime();
+var diff=target-Date.now();
+var el=document.getElementById("tbCount");
+if(!el)return;
+if(isNaN(target)||diff<=0){el.innerHTML="<b>OFFER</b> LIVE";return;}
+var d=Math.floor(diff/86400000),h=Math.floor(diff/3600000)%24,m=Math.floor(diff/60000)%60,sec=Math.floor(diff/1000)%60;
+el.innerHTML="Ends in <b>"+pad(d)+"d : "+pad(h)+"h : "+pad(m)+"m : "+pad(sec)+"s</b>";
+}
+function show(){
+if(!cfg.on)return;
+var t=document.getElementById("tbTextA"),t2=document.getElementById("tbTextB"),b=document.getElementById("topBanner");
+if(!t||!b)return;
+t.textContent=cfg.text;t2.textContent=cfg.text;
+b.hidden=false;
+tick();setInterval(tick,1000);
+}
+fetch(API+"/api/site").then(function(r){return r.json();}).then(function(d){
+var st=(d&&d.settings)||{};
+if(st.banner_on==="false")cfg.on=false;
+if(st.banner_text)cfg.text=st.banner_text;
+if(st.banner_end)cfg.end=st.banner_end;
+}).catch(function(){}).finally(show);
+fetch(API+"/api/plans").then(function(r){return r.json();}).then(function(d){
+var plans=(d&&d.plans)||[];
+var plan=null;
+for(var i=0;i<plans.length;i++){if(plans[i].slug==="lifetime"){plan=plans[i];break;}}
+if(!plan&&plans.length)plan=plans[0];
+if(!plan)return;
+var txt="Rs "+Number(plan.price_pkr).toLocaleString("en-US");
+document.querySelectorAll("[data-dyn-price]").forEach(function(el){el.textContent=txt;});
+try{
+var ld=document.querySelector('script[type="application/ld+json"]');
+if(ld){var j=JSON.parse(ld.textContent);(j["@graph"]||[]).forEach(function(n){if(n["@type"]==="Product"&&n.offers)n.offers.price=String(plan.price_pkr);});ld.textContent=JSON.stringify(j);}
+}catch(e){}
+}).catch(function(){});
+})();
 </script>
 </body>
 </html>

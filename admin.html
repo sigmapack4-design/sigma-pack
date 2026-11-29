@@ -360,6 +360,34 @@ border-radius:15px;padding:22px;
 <p>View registered Sigma Pack members and their account details.</p>
 </div>
 
+<div class="glass-card form-card">
+<h3 id="buyerFormTitle">Add User — Naya Account Banayein</h3>
+<form id="buyerForm">
+<div class="field-grid">
+<div class="field">
+<label for="buName">Name</label>
+<input id="buName" type="text" placeholder="User ka naam" required>
+</div>
+<div class="field">
+<label for="buEmail">Email (login ke liye)</label>
+<input id="buEmail" type="email" placeholder="user@example.com" required>
+</div>
+<div class="field">
+<label for="buPhone">WhatsApp Number (optional)</label>
+<input id="buPhone" type="text" placeholder="03XX-XXXXXXX">
+</div>
+<div class="field">
+<label for="buPassword">Password</label>
+<input id="buPassword" type="text" placeholder="Min 8 characters">
+</div>
+</div>
+<button class="btn btn-primary" type="submit" id="buyerFormButton">Create User ↗</button>
+<button class="btn btn-outline" type="button" id="buyerFormCancel" hidden>Cancel Edit</button>
+<div id="buyerFormMessage" class="form-message"></div>
+<p class="form-hint">User isi email + password se login karega. Edit mode mein password khaali chhorein to purana password rahega.</p>
+</form>
+</div>
+
 <div class="glass-card table-card">
 <div class="table-header">
 <h3>Registered Buyers</h3>
@@ -450,6 +478,47 @@ border-radius:15px;padding:22px;
 <button class="btn btn-primary" type="submit" id="saveSettingsButton">Save Settings ↗</button>
 <div id="settingsMessage" class="form-message"></div>
 <p class="form-hint">Yahi Telegram link active members ko unke dashboard mein dikhega.</p>
+</form>
+</div>
+
+<div class="glass-card form-card">
+<h3>Top Banner — Countdown Offer Bar</h3>
+<form id="bannerForm">
+<div class="field-grid">
+<div class="field">
+<label for="settingBannerOn">Banner</label>
+<select id="settingBannerOn">
+<option value="true">ON — dikhao</option>
+<option value="false">OFF — chhupao</option>
+</select>
+</div>
+<div class="field">
+<label for="settingBannerEnd">Offer Khatam (date + time)</label>
+<input id="settingBannerEnd" type="datetime-local">
+</div>
+<div class="field full">
+<label for="settingBannerText">Banner Text (scrolling)</label>
+<input id="settingBannerText" type="text" placeholder="LIMITED OFFER — Lifetime Access sirf Rs 1,000" maxlength="300">
+</div>
+</div>
+<button class="btn btn-primary" type="submit" id="saveBannerButton">Save Banner ↗</button>
+<div id="bannerMessage" class="form-message"></div>
+<p class="form-hint">Ye banner website ke sab se upar, navbar se pehle chalta hai — countdown ke saath.</p>
+</form>
+</div>
+
+<div class="glass-card form-card">
+<h3>Plan Price — Lifetime Access</h3>
+<form id="priceForm">
+<div class="field-grid">
+<div class="field full">
+<label for="planPrice">Price (Rs)</label>
+<input id="planPrice" type="number" min="0" step="1" placeholder="1000" required>
+</div>
+</div>
+<button class="btn btn-primary" type="submit" id="savePriceButton">Save Price ↗</button>
+<div id="priceMessage" class="form-message"></div>
+<p class="form-hint">Price badalte hi website aur checkout mein nayi price lag jayegi.</p>
 </form>
 </div>
 </section>
@@ -594,6 +663,10 @@ settings:"/api/admin/settings",
 analytics:"/api/admin/analytics",
 account:"/api/admin/account",
 adminNotify:"/api/admin/notifications",
+adminPlans:"/api/admin/plans",
+planPatch:id=>"/api/admin/plans/"+encodeURIComponent(id),
+buyersCreate:"/api/admin/buyers",
+buyerPatch:id=>"/api/admin/buyers/"+encodeURIComponent(id),
 buyerReset:id=>"/api/admin/buyers/"+encodeURIComponent(id)+"/reset-password",
 buyerDelete:id=>"/api/admin/buyers/"+encodeURIComponent(id),
 
@@ -1033,6 +1106,8 @@ $("buyersBody").innerHTML='<tr><td colspan="6" class="empty">No buyers found.</t
 return;
 }
 
+buyersCache={};
+buyers.forEach(b=>{buyersCache[b.id]=b;});
 $("buyersBody").innerHTML=buyers.map(buyer=>{
 const name=buyer.name||"—";
 const email=buyer.email||"—";
@@ -1049,12 +1124,17 @@ return `
 <td>${escapeHTML(plan)}</td>
 <td>
 <div class="row-actions">
+<button class="btn btn-outline btn-sm" data-editbuyer="${escapeHTML(buyer.id)}">Edit</button>
 <button class="btn btn-outline btn-sm" data-resetpw="${escapeHTML(buyer.id)}">Reset PW</button>
 <button class="btn btn-danger btn-sm" data-delbuyer="${escapeHTML(buyer.id)}">Delete</button>
 </div>
 </td>
 </tr>`;
 }).join("");
+
+$("buyersBody").querySelectorAll("[data-editbuyer]").forEach(button=>{
+button.addEventListener("click",()=>startEditBuyer(button.dataset.editbuyer));
+});
 
 $("buyersBody").querySelectorAll("[data-resetpw]").forEach(button=>{
 button.addEventListener("click",()=>resetBuyerPassword(button.dataset.resetpw));
@@ -1068,6 +1148,67 @@ button.addEventListener("click",()=>deleteBuyer(button.dataset.delbuyer));
 showLoading("buyersBody",5,"Unable to load buyers: "+error.message);
 }
 }
+
+/* BUYER ADD / EDIT */
+let buyersCache={};
+let editingBuyerId=null;
+
+function startEditBuyer(id){
+const b=buyersCache[id];
+if(!b)return;
+editingBuyerId=id;
+$("buyerFormTitle").textContent="Edit User — "+(b.name||"");
+$("buName").value=b.name||"";
+$("buEmail").value=b.email||"";
+$("buPhone").value=b.phone||"";
+$("buPassword").value="";
+$("buyerFormButton").textContent="Save Changes ↗";
+$("buyerFormCancel").hidden=false;
+$("buName").focus();
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("buyerFormCancel").addEventListener("click",()=>{
+editingBuyerId=null;
+$("buyerForm").reset();
+$("buyerFormTitle").textContent="Add User — Naya Account Banayein";
+$("buyerFormButton").textContent="Create User ↗";
+$("buyerFormCancel").hidden=true;
+});
+
+$("buyerForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const button=$("buyerFormButton");
+button.disabled=true;
+try{
+const payload={name:$("buName").value.trim(),email:$("buEmail").value.trim()};
+const phoneVal=$("buPhone").value.trim();
+if(phoneVal)payload.phone=phoneVal;
+const pw=$("buPassword").value;
+if(editingBuyerId){
+await apiRequest(CONFIG.ENDPOINTS.buyerPatch(editingBuyerId),{method:"PATCH",body:JSON.stringify(payload)});
+if(pw){
+if(pw.length<8)throw new Error("Password kam se kam 8 characters ka ho.");
+await apiPost(CONFIG.ENDPOINTS.buyerReset(editingBuyerId),{password:pw});
+}
+showFormMessage("buyerFormMessage","User update ho gaya.","success");
+}else{
+if(pw.length<8)throw new Error("Naye user ke liye password (min 8 characters) lazmi hai.");
+await apiPost(CONFIG.ENDPOINTS.buyersCreate,{...payload,password:pw});
+showFormMessage("buyerFormMessage","Naya user ban gaya — ab wo is email + password se login kar sakta hai.","success");
+}
+$("buyerForm").reset();
+editingBuyerId=null;
+$("buyerFormTitle").textContent="Add User — Naya Account Banayein";
+$("buyerFormButton").textContent="Create User ↗";
+$("buyerFormCancel").hidden=true;
+loadBuyers();
+}catch(error){
+showFormMessage("buyerFormMessage",error.message,"error");
+}finally{
+button.disabled=false;
+}
+});
 
 /* PROMO CODES — real API keys: { code, discount_percent, max_uses, used_count, active } */
 async function loadPromos(){
@@ -1143,8 +1284,24 @@ const settings=unwrap(await apiGet(CONFIG.ENDPOINTS.settings));
 $("settingAccountName").value=settings.sadapay_name||"";
 $("settingAccountNumber").value=settings.sadapay_number||"";
 $("settingTelegram").value=settings.telegram_link||"";
+$("settingBannerOn").value=(settings.banner_on==="false")?"false":"true";
+$("settingBannerText").value=settings.banner_text||"";
+$("settingBannerEnd").value=(settings.banner_end||"").slice(0,16);
+loadPlanPrice();
 }catch(error){
 showNotice("Unable to load settings: "+error.message,"error");
+}
+}
+
+let lifetimePlanId=null;
+async function loadPlanPrice(){
+try{
+const data=await apiGet(CONFIG.ENDPOINTS.adminPlans);
+const plans=data.plans||[];
+const plan=plans.find(p=>p.slug==="lifetime")||plans[0];
+if(plan){lifetimePlanId=plan.id;$("planPrice").value=plan.price_pkr;}
+}catch(error){
+showFormMessage("priceMessage","Price load nahi hui: "+error.message,"error");
 }
 }
 
@@ -1169,6 +1326,43 @@ showFormMessage("settingsMessage",error.message,"error");
 }finally{
 button.disabled=false;
 button.textContent="Save Settings ↗";
+}
+});
+
+$("bannerForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const button=$("saveBannerButton");
+button.disabled=true;
+button.textContent="Saving...";
+try{
+await apiSave(CONFIG.ENDPOINTS.settings,{
+banner_on:$("settingBannerOn").value,
+banner_text:$("settingBannerText").value.trim(),
+banner_end:$("settingBannerEnd").value
+});
+showFormMessage("bannerMessage","Banner saved — website par live hai.","success");
+}catch(error){
+showFormMessage("bannerMessage",error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent="Save Banner ↗";
+}
+});
+
+$("priceForm").addEventListener("submit",async e=>{
+e.preventDefault();
+if(!lifetimePlanId){showFormMessage("priceMessage","Plan load nahi hua — page refresh karein.","error");return;}
+const button=$("savePriceButton");
+button.disabled=true;
+button.textContent="Saving...";
+try{
+await apiRequest(CONFIG.ENDPOINTS.planPatch(lifetimePlanId),{method:"PATCH",body:JSON.stringify({price_pkr:Number($("planPrice").value)})});
+showFormMessage("priceMessage","Price update ho gayi — website aur checkout mein nayi price live hai.","success");
+}catch(error){
+showFormMessage("priceMessage",error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent="Save Price ↗";
 }
 });
 

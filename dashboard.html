@@ -161,7 +161,7 @@ main{padding:45px 0 70px}
 <span>Plan</span><strong>Lifetime Access</strong>
 </div>
 <div class="payment-row">
-<span>Price</span><strong>Rs 1,000</strong>
+<span>Price</span><strong id="ckPriceVal">Rs 1,000</strong>
 </div>
 <div class="payment-row">
 <span>Payment Method</span><strong>SadaPay</strong>
@@ -369,6 +369,7 @@ $("telegramLink").style.pointerEvents="none";
 }
 }else{
 $("pendingContent").hidden=false;
+apiGet("/api/plans").then(pd=>{const ps=pd.plans||[];const pl=ps.find(p=>p.slug==="lifetime")||ps[0];if(pl)$("ckPriceVal").textContent="Rs "+Number(pl.price_pkr).toLocaleString();}).catch(()=>{});
 const pending=(subResult.history||[]).find(o=>o.status==="pending");
 if(pending)showPendingOrder(pending.id,pending.price_pkr);
 }
