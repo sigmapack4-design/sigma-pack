@@ -138,6 +138,30 @@ footer p{font-size:10px;color:var(--muted)}
 .footer-links{display:flex;gap:20px}
 .footer-links a{font-size:10px;color:#9ba49a}
 .footer-links a:hover{color:var(--green)}
+
+/* 3D floating logo tiles (hero) */
+.hero{perspective:1100px}
+.float-tile{position:absolute;z-index:2;display:grid;place-items:center;width:74px;height:74px;border-radius:19px;background:rgba(255,255,255,.05);border:1px solid rgba(182,255,69,.28);backdrop-filter:blur(8px);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 26px rgba(182,255,69,.10);animation:floaty 7s ease-in-out infinite;transform-style:preserve-3d}
+.float-tile i{font-style:normal;font-weight:900;font-size:19px;color:var(--green);position:absolute}
+.float-tile img{width:42px;height:42px;border-radius:10px;position:relative;z-index:1}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-5deg) rotateY(14deg)}50%{transform:translateY(-17px) rotate(6deg) rotateY(-16deg)}}
+.ft1{top:15%;right:27%;animation-delay:0s}
+.ft2{top:9%;right:7%;animation-delay:1.1s}
+.ft3{top:44%;right:31%;animation-delay:2s}
+.ft4{bottom:13%;right:9%;animation-delay:.6s}
+.ft5{bottom:19%;right:24%;animation-delay:1.6s}
+.ft6{top:63%;right:3%;animation-delay:2.6s}
+@media (max-width:900px){.ft1,.ft5{display:none}.float-tile{width:58px;height:58px;border-radius:15px}.float-tile img{width:32px;height:32px}.ft2{right:4%}.ft3{right:36%}.ft4{right:5%}.ft6{right:2%}}
+@media (max-width:650px){.ft3{display:none}.ft2{top:6%}.ft4{bottom:9%}.ft6{top:auto;bottom:26%}}
+/* Directional 3D scroll entrances */
+.grid,.steps,.reviews{perspective:1200px}
+.reveal[data-anim="left"]{transform:translateX(-95px) rotate(-7deg)}
+.reveal[data-anim="right"]{transform:translateX(95px) rotate(7deg)}
+.reveal[data-anim="top"]{transform:translateY(-75px) rotateX(24deg)}
+.reveal[data-anim="bottom"]{transform:translateY(75px) rotateX(-18deg)}
+.reveal[data-anim="spin"]{transform:rotateY(95deg) scale(.85)}
+.reveal[data-anim]{transition:opacity .95s cubic-bezier(.22,.9,.3,1),transform .95s cubic-bezier(.22,.9,.3,1)}
+.marquee-track img{width:18px;height:18px;border-radius:4px;vertical-align:-3px;margin-right:9px}
 /* Animations */
 .reveal{opacity:0;transform:translateY(35px);transition:opacity .8s,transform .8s}
 .reveal.visible{opacity:1;transform:translateY(0)}
@@ -202,6 +226,13 @@ footer p{font-size:10px;color:var(--muted)}
 <header class="hero container">
   <canvas id="particles"></canvas>
   <div class="hero-orb"></div>
+  <div class="float-tile ft1"><i>C</i><img src="https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128" alt="ChatGPT" loading="lazy" onerror="this.remove()"></div>
+  <div class="float-tile ft2"><i>CL</i><img src="https://www.google.com/s2/favicons?domain=claude.ai&sz=128" alt="Claude AI" loading="lazy" onerror="this.remove()"></div>
+  <div class="float-tile ft3"><i>CV</i><img src="https://www.google.com/s2/favicons?domain=canva.com&sz=128" alt="Canva" loading="lazy" onerror="this.remove()"></div>
+  <div class="float-tile ft4"><i>N</i><img src="https://www.google.com/s2/favicons?domain=netflix.com&sz=128" alt="Netflix" loading="lazy" onerror="this.remove()"></div>
+  <div class="float-tile ft5"><i>S</i><img src="https://www.google.com/s2/favicons?domain=spotify.com&sz=128" alt="Spotify" loading="lazy" onerror="this.remove()"></div>
+  <div class="float-tile ft6"><i>T</i><img src="https://www.google.com/s2/favicons?domain=telegram.org&sz=128" alt="Telegram" loading="lazy" onerror="this.remove()"></div>
+
 
   <div class="hero-content reveal">
     <div class="eyebrow"><span class="dot"></span> THE ULTIMATE DIGITAL RESOURCE HUB</div>
@@ -230,14 +261,14 @@ footer p{font-size:10px;color:var(--muted)}
 <!-- MARQUEE -->
 <div class="marquee">
   <div class="marquee-track" id="marqueeTrack">
-    <span>ChatGPT Pro</span><span>Claude Pro</span>
-    <span>Canva Pro</span><span>Netflix</span>
-    <span>Spotify Premium</span><span>CapCut Pro</span>
-    <span>Coursera Courses</span><span>Trading Courses</span>
-    <span>ChatGPT Pro</span><span>Claude Pro</span>
-    <span>Canva Pro</span><span>Netflix</span>
-    <span>Spotify Premium</span><span>CapCut Pro</span>
-    <span>Coursera Courses</span><span>Trading Courses</span>
+    <span><img src="https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128" alt="" loading="lazy" onerror="this.remove()">ChatGPT Pro</span><span><img src="https://www.google.com/s2/favicons?domain=claude.ai&sz=128" alt="" loading="lazy" onerror="this.remove()">Claude Pro</span>
+    <span><img src="https://www.google.com/s2/favicons?domain=canva.com&sz=128" alt="" loading="lazy" onerror="this.remove()">Canva Pro</span><span><img src="https://www.google.com/s2/favicons?domain=netflix.com&sz=128" alt="" loading="lazy" onerror="this.remove()">Netflix</span>
+    <span><img src="https://www.google.com/s2/favicons?domain=spotify.com&sz=128" alt="" loading="lazy" onerror="this.remove()">Spotify Premium</span><span><img src="https://www.google.com/s2/favicons?domain=capcut.com&sz=128" alt="" loading="lazy" onerror="this.remove()">CapCut Pro</span>
+    <span><img src="https://www.google.com/s2/favicons?domain=coursera.org&sz=128" alt="" loading="lazy" onerror="this.remove()">Coursera Courses</span><span><img src="https://www.google.com/s2/favicons?domain=tradingview.com&sz=128" alt="" loading="lazy" onerror="this.remove()">Trading Courses</span>
+    <span><img src="https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128" alt="" loading="lazy" onerror="this.remove()">ChatGPT Pro</span><span><img src="https://www.google.com/s2/favicons?domain=claude.ai&sz=128" alt="" loading="lazy" onerror="this.remove()">Claude Pro</span>
+    <span><img src="https://www.google.com/s2/favicons?domain=canva.com&sz=128" alt="" loading="lazy" onerror="this.remove()">Canva Pro</span><span><img src="https://www.google.com/s2/favicons?domain=netflix.com&sz=128" alt="" loading="lazy" onerror="this.remove()">Netflix</span>
+    <span><img src="https://www.google.com/s2/favicons?domain=spotify.com&sz=128" alt="" loading="lazy" onerror="this.remove()">Spotify Premium</span><span><img src="https://www.google.com/s2/favicons?domain=capcut.com&sz=128" alt="" loading="lazy" onerror="this.remove()">CapCut Pro</span>
+    <span><img src="https://www.google.com/s2/favicons?domain=coursera.org&sz=128" alt="" loading="lazy" onerror="this.remove()">Coursera Courses</span><span><img src="https://www.google.com/s2/favicons?domain=tradingview.com&sz=128" alt="" loading="lazy" onerror="this.remove()">Trading Courses</span>
   </div>
 </div>
 
@@ -250,28 +281,28 @@ footer p{font-size:10px;color:var(--muted)}
   </div>
 
   <div class="grid">
-    <article class="glass-card reveal">
+    <article class="glass-card reveal" data-anim="left">
       <span class="card-number">26</span>
       <div class="card-icon">AI</div>
       <h3>AI Tools &amp; Subscriptions</h3>
       <p>ChatGPT Pro, Claude Pro, Gemini Pro, Perplexity Pro, Grok, Leonardo AI, Boodle AI, YouTube Premium, Spotify Premium, Netflix — aur bohat kuch.</p>
     </article>
 
-    <article class="glass-card reveal">
+    <article class="glass-card reveal" data-anim="top">
       <span class="card-number">05</span>
       <div class="card-icon">ED</div>
       <h3>Courses &amp; Education</h3>
       <p>Coursera Courses, Trading Courses, English Speaking Course, Amazon Course, AI Video Editing Course — seekhne ke liye sab kuch.</p>
     </article>
 
-    <article class="glass-card reveal">
+    <article class="glass-card reveal" data-anim="bottom">
       <span class="card-number">05</span>
       <div class="card-icon">AP</div>
       <h3>Premium Apps &amp; Softwares</h3>
       <p>Canva Pro, CapCut Pro, KineMaster Pro, PicsArt Pro, Lightroom Pro — premium apps aur softwares ek hi jagah.</p>
     </article>
 
-    <article class="glass-card reveal">
+    <article class="glass-card reveal" data-anim="right">
       <span class="card-number">13</span>
       <div class="card-icon">SM</div>
       <h3>Social Media &amp; Growth</h3>
@@ -315,19 +346,19 @@ footer p{font-size:10px;color:var(--muted)}
   </div>
 
   <div class="steps">
-    <article class="glass-card step reveal">
+    <article class="glass-card step reveal" data-anim="bottom">
       <div class="step-number">01</div>
       <h3>Make Your Payment</h3>
       <p>Pay a one-time fee of <strong style="color:var(--green)">Rs 1,000</strong> through SadaPay — <strong style="color:var(--green)">Yawar Abbas · 03555052009</strong>.</p>
     </article>
 
-    <article class="glass-card step reveal">
+    <article class="glass-card step reveal" data-anim="bottom">
       <div class="step-number">02</div>
       <h3>Send Payment Screenshot</h3>
       <p>Send your payment confirmation screenshot on our <a href="https://wa.me/923379742452?text=Assalam-o-Alaikum!%20Main%20ne%20Sigma%20Pack%20Lifetime%20Access%20(Rs%201%2C000)%20ke%20liye%20SadaPay%20par%20payment%20bhej%20di%20hai.%20Screenshot%20bhej%20raha%20hun." target="_blank" rel="noreferrer">official WhatsApp</a> for verification.</p>
     </article>
 
-    <article class="glass-card step reveal">
+    <article class="glass-card step reveal" data-anim="bottom">
       <div class="step-number">03</div>
       <h3>Get VIP Access</h3>
       <p>Once your payment is verified, receive your private Telegram VIP channel invitation link.</p>
@@ -344,7 +375,7 @@ footer p{font-size:10px;color:var(--muted)}
   </div>
 
   <div class="pricing-wrap">
-    <div class="price-card reveal">
+    <div class="price-card reveal" data-anim="bottom">
       <div class="popular">✦ BEST VALUE · LIFETIME DEAL</div>
       <h3>Lifetime Access</h3>
       <div class="price">Rs 1,000</div>
@@ -377,7 +408,7 @@ footer p{font-size:10px;color:var(--muted)}
   </div>
 
   <div class="reviews">
-    <article class="glass-card reveal">
+    <article class="glass-card reveal" data-anim="spin">
       <a href="reviews/review-shubham.jpg" target="_blank" rel="noreferrer"><img class="review-shot" src="reviews/crop-shubham.jpg" alt="Shubham Chaudhary ka WhatsApp review" loading="lazy"></a>
       <div class="review-stars">★★★★★</div>
       <p class="review-text">Honestly, VIP Channel join karne ka experience kaafi accha raha. Channel mein latest working methods, useful tips &amp; tricks, premium tools, exclusive updates aur bhi kaafi valuable content milta hai. Sabse acchi baat ye hai ki regularly naye-naye methods share kiye jaate hain, jisse kaafi kuch naya seekhne ko milta hai. Totally worth it! Highly recommended.</p>
@@ -387,7 +418,7 @@ footer p{font-size:10px;color:var(--muted)}
       </div>
     </article>
 
-    <article class="glass-card reveal">
+    <article class="glass-card reveal" data-anim="spin">
       <a href="reviews/review-destroyed.jpg" target="_blank" rel="noreferrer"><img class="review-shot" src="reviews/crop-destroyed.jpg" alt="DeStRoyEd ka WhatsApp review" loading="lazy"></a>
       <div class="review-stars">★★★★★</div>
       <p class="review-text">Sigma Pack Sir Bhot He acha he mene dekha tu main shock hogia itna ache methods aur Paid cheziain free main de rahi ho</p>
@@ -397,7 +428,7 @@ footer p{font-size:10px;color:var(--muted)}
       </div>
     </article>
 
-    <article class="glass-card reveal">
+    <article class="glass-card reveal" data-anim="spin">
       <a href="reviews/review-chand.jpg" target="_blank" rel="noreferrer"><img class="review-shot" src="reviews/crop-chand.jpg" alt="Chand Abbas Joiya ka WhatsApp review" loading="lazy"></a>
       <div class="review-stars">★★★★★</div>
       <p class="review-text">Kaamal methods hn sir Jo apny share kiye Hoye hn</p>
@@ -407,7 +438,7 @@ footer p{font-size:10px;color:var(--muted)}
       </div>
     </article>
 
-    <article class="glass-card reveal">
+    <article class="glass-card reveal" data-anim="spin">
       <a href="reviews/review-haseeb.jpg" target="_blank" rel="noreferrer"><img class="review-shot" src="reviews/crop-haseeb.jpg" alt="Haseeb ka WhatsApp review" loading="lazy"></a>
       <div class="review-stars">★★★★★</div>
       <p class="review-text">Bhai review ma Thora Time lag gaya Channel visit kar raha tha mojha visit karna ka baad realize hoya. Mojha bhut pahla ana chaiya tha yaha or Mare Energy waste nhi hoe bilkul sahe jaga Lage ha Much of Knowledge ful things or bhot se premium tricks yane ka paisa bachna ka liya better option apka channel ha</p>
@@ -462,7 +493,7 @@ footer p{font-size:10px;color:var(--muted)}
 
 <!-- FINAL CTA -->
 <section id="contact" class="container">
-  <div class="final-cta reveal">
+  <div class="final-cta reveal" data-anim="top">
     <div class="section-label">YOUR NEXT STEP STARTS HERE</div>
     <h2>Unlock More. Pay <span style="color:var(--green)">Once.</span></h2>
     <p>Join 145+ members and get lifetime access to Sigma Pack for just Rs 1,000.</p>
