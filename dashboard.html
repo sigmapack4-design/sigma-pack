@@ -192,13 +192,13 @@ main{padding:45px 0 70px}
 <span>Account Number</span>
 <strong>03555052009 <button class="copy-btn" id="copyNumber">COPY</button></strong>
 </div>
-<label for="promoInput" style="display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-top:16px">Promo Code (agar hai to — admin se milta hai)</label>
+<label for="promoInput" style="display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-top:16px">Promo Code (if you have one — available from the admin)</label>
 <input id="promoInput" class="checkout-input" type="text" placeholder="e.g. SIGMA20" style="margin-top:8px">
-<label for="shotFileEarly" style="display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-top:16px">Payment Screenshot — payment karke yahin attach karein</label>
+<label for="shotFileEarly" style="display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-top:16px">Payment Screenshot — attach it here after paying</label>
 <input id="shotFileEarly" class="checkout-input" type="file" accept="image/*">
 <button id="placeOrderBtn" class="btn btn-primary" style="width:100%;margin-top:16px">Place Order ↗</button>
 <p class="payment-note">
-Pehle SadaPay par payment bhejein, screenshot upar attach karein, phir Place Order dabayein. Verify hote hi membership active ho jayegi — notification bhi milega.
+Pay on SadaPay first, attach the screenshot above, then press Place Order. Once verified, your membership will be activated — you will also get a notification.
 </p>
 </div>
 <div id="orderPendingState" hidden>
@@ -212,14 +212,14 @@ Pehle SadaPay par payment bhejein, screenshot upar attach karein, phir Place Ord
 <span>Status</span><strong style="color:#ffca65">PENDING — Verification</strong>
 </div>
 <div id="shotUploadArea">
-<label for="shotFile" style="display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-top:16px">Payment Screenshot Upload Karein</label>
+<label for="shotFile" style="display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-top:16px">Upload Payment Screenshot</label>
 <input id="shotFile" class="checkout-input" type="file" accept="image/*">
 <button id="uploadShotBtn" class="btn btn-primary" style="width:100%;margin-top:12px">Upload Screenshot ↗</button>
 </div>
 <div id="shotSuccess" hidden>
-<p style="color:var(--green);font-size:12px;line-height:1.8;margin-top:14px">Screenshot mil gaya hai. Payment verify hote hi aapki membership active ho jayegi — yahin notification aa jayega.</p>
+<p style="color:var(--green);font-size:12px;line-height:1.8;margin-top:14px">Screenshot received. Once your payment is verified, your membership will be activated — you will get a notification right here.</p>
 </div>
-<p class="payment-note">SadaPay — Yawar Abbas — 03555052009 par payable amount bhej kar screenshot yahan upload karein.</p>
+<p class="payment-note">Send the payable amount to SadaPay — Yawar Abbas — 03555052009 and upload the screenshot here.</p>
 </div>
 <div id="orderMessage" class="form-message"></div>
 </div>
@@ -228,7 +228,7 @@ Pehle SadaPay par payment bhejein, screenshot upar attach karein, phir Place Ord
 
 <div class="glass-card pw-card" id="sec-password">
 <h3>Change Password</h3>
-<p>Apna password badlein — current password lazmi hai.</p>
+<p>Change your password — your current password is required.</p>
 <form id="pwForm">
 <div class="pw-grid">
 <div><label for="pwCurrent">Current Password</label><input id="pwCurrent" type="password" autocomplete="current-password" required></div>
@@ -242,10 +242,10 @@ Pehle SadaPay par payment bhejein, screenshot upar attach karein, phir Place Ord
 
 <div class="glass-card pw-card" id="notifCard">
 <h3>Notifications <span id="notifBadge" style="display:none;background:var(--green);color:#071000;font-size:9px;font-weight:900;padding:3px 8px;border-radius:12px;margin-left:6px">NEW</span></h3>
-<p>Order updates aur announcements yahan milti hain.</p>
+<p>Order updates and announcements appear here.</p>
 <div id="notifList"><p style="font-size:11px;color:var(--muted)">Loading...</p></div>
-<button id="pushBtn" class="btn btn-outline" style="margin-top:16px">Browser Notifications ON Karein</button>
-<p id="pushNote" style="font-size:10px;color:var(--muted);margin-top:10px;line-height:1.7">ON karne se order active hone aur nayi announcements ki notification seedha aapke phone/browser par milegi.</p>
+<button id="pushBtn" class="btn btn-outline" style="margin-top:16px">Turn ON Browser Notifications</button>
+<p id="pushNote" style="font-size:10px;color:var(--muted);margin-top:10px;line-height:1.7">Turn this on to get order-activation and announcement notifications directly on your phone/browser.</p>
 </div>
 
 <div class="glass-card help-card" id="sec-support">
@@ -411,7 +411,7 @@ e.preventDefault();
 const msg=$("pwMessage");
 const btn=$("pwButton");
 if($("pwNew").value!==$("pwConfirm").value){
-msg.textContent="New password aur confirm password match nahi karte.";
+msg.textContent="New password and confirm password do not match.";
 msg.className="form-message error";
 return;
 }
@@ -469,13 +469,13 @@ return new Promise((resolve,reject)=>{
 const img=new Image();
 const url=URL.createObjectURL(file);
 img.onload=()=>{
-const scale=Math.min(1,1100/Math.max(img.width,img.height));
+const scale=Math.min(1,900/Math.max(img.width,img.height));
 const canvas=document.createElement("canvas");
 canvas.width=Math.round(img.width*scale);
 canvas.height=Math.round(img.height*scale);
 canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
 URL.revokeObjectURL(url);
-resolve(canvas.toDataURL("image/jpeg",0.82));
+resolve(canvas.toDataURL("image/jpeg",0.72));
 };
 img.onerror=reject;
 img.src=url;
@@ -490,12 +490,12 @@ await apiSend("/api/orders/"+orderId+"/screenshot","POST",{image:dataUrl});
 $("placeOrderBtn").addEventListener("click",async()=>{
 const btn=$("placeOrderBtn");
 btn.disabled=true;
-btn.textContent="Order lag raha hai...";
+btn.textContent="Placing your order...";
 try{
 const plansData=await apiGet("/api/plans");
 const plans=plansData.plans||[];
 const plan=plans.find(p=>p.slug==="lifetime")||plans.find(p=>Number(p.months)>=1200)||plans[0];
-if(!plan)throw new Error("Plan available nahi hai — thodi dair baad try karein.");
+if(!plan)throw new Error("Plan is not available — please try again shortly.");
 const payload={plan_id:plan.id};
 const promo=$("promoInput").value.trim();
 if(promo)payload.promo_code=promo;
@@ -504,13 +504,13 @@ const order=res.order||{};
 showPendingOrder(order.id,order.price_pkr);
 const earlyFile=$("shotFileEarly").files[0];
 if(earlyFile){
-btn.textContent="Screenshot upload ho raha hai...";
+btn.textContent="Uploading screenshot — may take a few seconds...";
 await uploadShot(order.id,earlyFile);
 $("shotUploadArea").hidden=true;
 $("shotSuccess").hidden=false;
-orderMsg("Order lag gaya aur screenshot bhi upload ho gaya! Verification ke baad access active ho jayega.","success");
+orderMsg("Order placed and screenshot uploaded! Your access will be activated after verification.","success");
 }else{
-orderMsg("Order lag gaya! Ab neeche screenshot upload kar dein.","success");
+orderMsg("Order placed! Now upload your screenshot below.","success");
 }
 }catch(error){
 orderMsg(error.message,"error");
@@ -523,15 +523,15 @@ btn.textContent="Place Order ↗";
 $("uploadShotBtn").addEventListener("click",async()=>{
 const btn=$("uploadShotBtn");
 const file=$("shotFile").files[0];
-if(!currentOrderId){orderMsg("Pehle order lagayein.","error");return;}
-if(!file){orderMsg("Pehle screenshot wali image choose karein.","error");return;}
+if(!currentOrderId){orderMsg("Place an order first.","error");return;}
+if(!file){orderMsg("Choose the screenshot image first.","error");return;}
 btn.disabled=true;
-btn.textContent="Upload ho raha hai...";
+btn.textContent="Uploading...";
 try{
 await uploadShot(currentOrderId,file);
 $("shotUploadArea").hidden=true;
 $("shotSuccess").hidden=false;
-orderMsg("Screenshot upload ho gaya.","success");
+orderMsg("Screenshot uploaded.","success");
 }catch(error){
 orderMsg(error.message,"error");
 }finally{
@@ -547,10 +547,10 @@ const list=data.notifications||[];
 if(data.unread>0)$("notifBadge").style.display="inline-block";
 $("notifList").innerHTML=list.length?list.map(n=>
 '<div class="notif-item"><b>'+n.title+'</b><p>'+n.body+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></div>'
-).join(""):'<p style="font-size:11px;color:var(--muted)">Abhi koi notification nahi.</p>';
+).join(""):'<p style="font-size:11px;color:var(--muted)">No notifications yet.</p>';
 apiSend("/api/notifications/read","POST").catch(()=>{});
 }catch{
-$("notifList").innerHTML='<p style="font-size:11px;color:var(--muted)">Notifications load nahi huin.</p>';
+$("notifList").innerHTML='<p style="font-size:11px;color:var(--muted)">Notifications could not be loaded.</p>';
 }
 }
 
@@ -567,20 +567,20 @@ $("pushBtn").addEventListener("click",async()=>{
 const note=$("pushNote");
 try{
 if(!("serviceWorker" in navigator)||!("PushManager" in window)){
-note.textContent="Is browser mein push notifications support nahi hain — Chrome browser use karein.";
+note.textContent="This browser does not support push notifications — please use Chrome.";
 return;
 }
 const reg=await navigator.serviceWorker.register("sw.js");
 const cfg=await (await fetch(apiURL("/api/push/config"))).json();
 const perm=await Notification.requestPermission();
-if(perm!=="granted"){note.textContent="Permission nahi mili — browser settings se notifications allow karein.";return;}
+if(perm!=="granted"){note.textContent="Permission not granted — allow notifications in your browser settings.";return;}
 const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(cfg.publicKey)});
 const json=sub.toJSON();
 await apiSend("/api/push/subscribe","POST",{endpoint:json.endpoint,keys:json.keys});
-note.textContent="Notifications ON ho gayi hain! Ab har update seedha yahan milega.";
-$("pushBtn").textContent="Notifications ON Hain ✓";
+note.textContent="Notifications are ON! You will now get every update right here.";
+$("pushBtn").textContent="Notifications ON ✓";
 }catch(error){
-note.textContent="ON nahi ho sakin: "+error.message;
+note.textContent="Could not turn on: "+error.message;
 }
 });
 

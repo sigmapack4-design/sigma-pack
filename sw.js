@@ -1,7 +1,7 @@
 self.addEventListener('push', function (event) {
   var data = {
     title: 'Sigma Pack',
-    body: 'Nayi notification hai — dashboard check karein.',
+    body: 'You have a new notification — open your dashboard.',
     url: 'https://sigmapack4-design.github.io/sigma-pack/dashboard.html'
   };
   try {

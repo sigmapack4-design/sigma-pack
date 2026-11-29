@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050705">
 <meta name="robots" content="noindex,follow">
 <title>Create Account — Sigma Pack</title>
-<meta name="description" content="Sigma Pack par free account banayein aur Lifetime Access ka order lagayein.">
+<meta name="description" content="Create a free Sigma Pack account and place your Lifetime Access order.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -70,26 +70,26 @@ footer p,footer a{font-size:10px;color:var(--muted)}
 <div class="heading">
 <div class="icon">Σ</div>
 <h1>Create Account</h1>
-<p>Free account banayein — phir dashboard se Lifetime Access ka order lagayein.</p>
+<p>Create your free account — then place your Lifetime Access order from the dashboard.</p>
 </div>
 
 <form id="signupForm">
 <label for="suName">Full Name</label>
-<input id="suName" type="text" placeholder="Apna naam likhein" autocomplete="name" required>
+<input id="suName" type="text" placeholder="Enter your full name" autocomplete="name" required>
 <label for="suEmail">Email Address</label>
 <input id="suEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
 <label for="suPhone">WhatsApp Number (optional)</label>
 <input id="suPhone" type="tel" placeholder="03XX-XXXXXXX" autocomplete="tel">
 <label for="suPassword">Password (min 8 characters)</label>
-<input id="suPassword" type="password" placeholder="Password banayein" autocomplete="new-password" required minlength="8">
+<input id="suPassword" type="password" placeholder="Create a password" autocomplete="new-password" required minlength="8">
 <label for="suConfirm">Confirm Password</label>
-<input id="suConfirm" type="password" placeholder="Password dobara likhein" autocomplete="new-password" required minlength="8">
+<input id="suConfirm" type="password" placeholder="Re-enter your password" autocomplete="new-password" required minlength="8">
 <button class="btn btn-primary submit" type="submit" id="suButton">Create My Account ↗</button>
 <div class="error" id="suError"></div>
 <div class="success" id="suSuccess"></div>
 </form>
 
-<div class="small-note">Pehle se account hai? <a href="login.html">Login karein</a><br>Account bilkul free hai — payment sirf order lagate waqt.</div>
+<div class="small-note">Already have an account? <a href="login.html">Log in</a><br>Your account is completely free — you only pay when placing an order.</div>
 </div>
 </main>
 
@@ -122,12 +122,12 @@ const btn=$("suButton");
 $("suError").style.display="none";
 $("suSuccess").style.display="none";
 if($("suPassword").value!==$("suConfirm").value){
-$("suError").textContent="Password aur confirm password match nahi karte.";
+$("suError").textContent="Password and confirm password do not match.";
 $("suError").style.display="block";
 return;
 }
 btn.disabled=true;
-btn.textContent="Account ban raha hai...";
+btn.textContent="Creating your account...";
 try{
 const payload={
 name:$("suName").value.trim(),
@@ -139,10 +139,10 @@ if(phone)payload.phone=phone;
 await post("/api/auth/signup",payload);
 // Signup sets a cookie but returns no token — log in to get the panel token.
 const data=await post("/api/auth/login",{email:payload.email,password:payload.password});
-if(!data.token)throw new Error("Account ban gaya hai — ab Login page se login karein.");
+if(!data.token)throw new Error("Account created — please log in from the Login page.");
 localStorage.setItem("sp_token",data.token);
 if(data.user)localStorage.setItem("sp_user",JSON.stringify(data.user));
-$("suSuccess").textContent="Account ban gaya! Dashboard par le ja raha hun...";
+$("suSuccess").textContent="Account created! Taking you to your dashboard...";
 $("suSuccess").style.display="block";
 window.location.replace("dashboard.html");
 }catch(error){

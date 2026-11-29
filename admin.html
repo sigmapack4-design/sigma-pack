@@ -361,15 +361,15 @@ border-radius:15px;padding:22px;
 </div>
 
 <div class="glass-card form-card">
-<h3 id="buyerFormTitle">Add User — Naya Account Banayein</h3>
+<h3 id="buyerFormTitle">Add User — Create a New Account</h3>
 <form id="buyerForm">
 <div class="field-grid">
 <div class="field">
 <label for="buName">Name</label>
-<input id="buName" type="text" placeholder="User ka naam" required>
+<input id="buName" type="text" placeholder="User's name" required>
 </div>
 <div class="field">
-<label for="buEmail">Email (login ke liye)</label>
+<label for="buEmail">Email (used for login)</label>
 <input id="buEmail" type="email" placeholder="user@example.com" required>
 </div>
 <div class="field">
@@ -384,7 +384,7 @@ border-radius:15px;padding:22px;
 <button class="btn btn-primary" type="submit" id="buyerFormButton">Create User ↗</button>
 <button class="btn btn-outline" type="button" id="buyerFormCancel" hidden>Cancel Edit</button>
 <div id="buyerFormMessage" class="form-message"></div>
-<p class="form-hint">User isi email + password se login karega. Edit mode mein password khaali chhorein to purana password rahega.</p>
+<p class="form-hint">The user will log in with this email + password. In edit mode, leave the password empty to keep the current one.</p>
 </form>
 </div>
 
@@ -477,7 +477,7 @@ border-radius:15px;padding:22px;
 </div>
 <button class="btn btn-primary" type="submit" id="saveSettingsButton">Save Settings ↗</button>
 <div id="settingsMessage" class="form-message"></div>
-<p class="form-hint">Yahi Telegram link active members ko unke dashboard mein dikhega.</p>
+<p class="form-hint">This Telegram link is shown to active members in their dashboard.</p>
 </form>
 </div>
 
@@ -488,12 +488,12 @@ border-radius:15px;padding:22px;
 <div class="field">
 <label for="settingBannerOn">Banner</label>
 <select id="settingBannerOn">
-<option value="true">ON — dikhao</option>
-<option value="false">OFF — chhupao</option>
+<option value="true">ON — show</option>
+<option value="false">OFF — hide</option>
 </select>
 </div>
 <div class="field">
-<label for="settingBannerEnd">Offer Khatam (date + time)</label>
+<label for="settingBannerEnd">Offer Ends (date + time)</label>
 <input id="settingBannerEnd" type="datetime-local">
 </div>
 <div class="field full">
@@ -503,7 +503,7 @@ border-radius:15px;padding:22px;
 </div>
 <button class="btn btn-primary" type="submit" id="saveBannerButton">Save Banner ↗</button>
 <div id="bannerMessage" class="form-message"></div>
-<p class="form-hint">Ye banner website ke sab se upar, navbar se pehle chalta hai — countdown ke saath.</p>
+<p class="form-hint">This banner runs at the very top of the website, above the navbar — with a countdown.</p>
 </form>
 </div>
 
@@ -518,7 +518,7 @@ border-radius:15px;padding:22px;
 </div>
 <button class="btn btn-primary" type="submit" id="savePriceButton">Save Price ↗</button>
 <div id="priceMessage" class="form-message"></div>
-<p class="form-hint">Price badalte hi website aur checkout mein nayi price lag jayegi.</p>
+<p class="form-hint">As soon as you save, the new price goes live on the website and in checkout.</p>
 </form>
 </div>
 </section>
@@ -527,7 +527,7 @@ border-radius:15px;padding:22px;
 <div class="page-heading">
 <div class="eyebrow">TRAFFIC / REALTIME</div>
 <h1>Visitors</h1>
-<p>Website page views — har 30 second mein auto-refresh. (Page views hain, unique log nahi.)</p>
+<p>Website page views — auto-refreshes every 30 seconds. (These are page views, not unique visitors.)</p>
 </div>
 <div class="stats-grid">
 <div class="glass-card stat-card">
@@ -585,7 +585,7 @@ border-radius:15px;padding:22px;
 <div class="page-heading">
 <div class="eyebrow">ADMIN ACCOUNT</div>
 <h1>Profile</h1>
-<p>Apna username, email ya password badlein — current password har change ke liye lazmi hai.</p>
+<p>Change your username, email or password — your current password is required for every change.</p>
 </div>
 <div class="glass-card form-card">
 <h3>Account Settings</h3>
@@ -599,12 +599,12 @@ border-radius:15px;padding:22px;
 <input id="profileEmail" type="email" placeholder="admin@example.com" autocomplete="email">
 </div>
 <div class="field">
-<label for="profileNewPassword">New Password (khaali chor dein agar nahi badalna)</label>
+<label for="profileNewPassword">New Password (leave empty if you don't want to change it)</label>
 <input id="profileNewPassword" type="password" placeholder="Min 8 characters" autocomplete="new-password">
 </div>
 <div class="field">
 <label for="profileCurrentPassword">Current Password *</label>
-<input id="profileCurrentPassword" type="password" placeholder="Current password lazmi hai" autocomplete="current-password" required>
+<input id="profileCurrentPassword" type="password" placeholder="Current password (required)" autocomplete="current-password" required>
 </div>
 <button class="btn btn-primary" type="submit" id="profileButton">Save Changes ↗</button>
 <div id="profileMessage" class="form-message"></div>
@@ -616,18 +616,18 @@ border-radius:15px;padding:22px;
 <div class="page-heading">
 <div class="eyebrow">ANNOUNCEMENTS / PUSH</div>
 <h1>Notify Users</h1>
-<p>Sab buyers ko notification bhejein — dashboard mein bhi dikhegi, aur jinhon ne browser notifications ON ki hongi unko push bhi jayegi.</p>
+<p>Send a notification to all buyers — it appears in their dashboard, and buyers who turned on browser notifications also receive a push.</p>
 </div>
 <div class="glass-card form-card">
 <h3>Broadcast Notification</h3>
 <form id="notifyForm">
 <div class="field">
 <label for="notifyTitle">Title</label>
-<input id="notifyTitle" type="text" placeholder="e.g. Naye tools aa gaye!" maxlength="120" required>
+<input id="notifyTitle" type="text" placeholder="e.g. New tools added!" maxlength="120" required>
 </div>
 <div class="field">
 <label for="notifyBody">Message</label>
-<input id="notifyBody" type="text" placeholder="Detail likhein..." maxlength="500" required>
+<input id="notifyBody" type="text" placeholder="Write the details..." maxlength="500" required>
 </div>
 <button class="btn btn-primary" type="submit" id="notifyButton">Send To All Users ↗</button>
 <div id="notifyMessage" class="form-message"></div>
@@ -801,7 +801,7 @@ el.className="form-message "+type;
 }
 
 async function cancelOrder(id,button){
-if(!confirm("Ye order cancel kar dein?"))return;
+if(!confirm("Cancel this order?"))return;
 button.disabled=true;
 try{
 await apiRequest(CONFIG.ENDPOINTS.activateOrder(id),{
@@ -818,19 +818,19 @@ button.disabled=false;
 }
 
 async function resetBuyerPassword(id){
-const pw=prompt("Buyer ke liye naya password likhein (kam se kam 8 characters):");
+const pw=prompt("Enter a new password for the buyer (minimum 8 characters):");
 if(!pw)return;
 if(pw.length<8){showNotice("Password kam se kam 8 characters ka ho.","error");return;}
 try{
 await apiPost(CONFIG.ENDPOINTS.buyerReset(id),{password:pw});
-showNotice("Buyer ka password reset ho gaya. Naya password buyer ko WhatsApp par bhej dein.");
+showNotice("The buyer's password has been reset. Send the new password to the buyer on WhatsApp.");
 }catch(error){
 showNotice("Reset failed: "+error.message,"error");
 }
 }
 
 async function deleteBuyer(id){
-if(!confirm("Ye buyer DELETE kar dein? Uska account khatam ho jayega."))return;
+if(!confirm("DELETE this buyer? Their account will be permanently removed."))return;
 try{
 await apiRequest(CONFIG.ENDPOINTS.buyerDelete(id),{method:"DELETE"});
 showNotice("Buyer deleted.");
@@ -851,13 +851,13 @@ $("an7").textContent=Number(a.last_7days??0).toLocaleString();
 const top=a.top_pages||[];
 $("topPagesBody").innerHTML=top.length?top.map(p=>`
 <tr><td>${escapeHTML(p.path)}</td><td><strong>${Number(p.views).toLocaleString()}</strong></td></tr>`).join("")
-:'<tr><td colspan="2" class="empty">Abhi koi views nahi.</td></tr>';
+:'<tr><td colspan="2" class="empty">No views yet.</td></tr>';
 const recent=a.recent||[];
 $("recentViewsBody").innerHTML=recent.length?recent.map(r=>`
 <tr><td>${escapeHTML(r.path)}</td><td>${escapeHTML(new Date(r.created_at).toLocaleTimeString())}</td></tr>`).join("")
-:'<tr><td colspan="2" class="empty">Abhi koi views nahi.</td></tr>';
+:'<tr><td colspan="2" class="empty">No views yet.</td></tr>';
 }catch(error){
-showNotice("Analytics load nahi hui: "+error.message,"error");
+showNotice("Analytics could not be loaded: "+error.message,"error");
 }
 }
 
@@ -1171,7 +1171,7 @@ window.scrollTo({top:0,behavior:"smooth"});
 $("buyerFormCancel").addEventListener("click",()=>{
 editingBuyerId=null;
 $("buyerForm").reset();
-$("buyerFormTitle").textContent="Add User — Naya Account Banayein";
+$("buyerFormTitle").textContent="Add User — Create a New Account";
 $("buyerFormButton").textContent="Create User ↗";
 $("buyerFormCancel").hidden=true;
 });
@@ -1191,15 +1191,15 @@ if(pw){
 if(pw.length<8)throw new Error("Password kam se kam 8 characters ka ho.");
 await apiPost(CONFIG.ENDPOINTS.buyerReset(editingBuyerId),{password:pw});
 }
-showFormMessage("buyerFormMessage","User update ho gaya.","success");
+showFormMessage("buyerFormMessage","User updated.","success");
 }else{
-if(pw.length<8)throw new Error("Naye user ke liye password (min 8 characters) lazmi hai.");
+if(pw.length<8)throw new Error("A password (min 8 characters) is required for a new user.");
 await apiPost(CONFIG.ENDPOINTS.buyersCreate,{...payload,password:pw});
-showFormMessage("buyerFormMessage","Naya user ban gaya — ab wo is email + password se login kar sakta hai.","success");
+showFormMessage("buyerFormMessage","New user created — they can now log in with this email + password.","success");
 }
 $("buyerForm").reset();
 editingBuyerId=null;
-$("buyerFormTitle").textContent="Add User — Naya Account Banayein";
+$("buyerFormTitle").textContent="Add User — Create a New Account";
 $("buyerFormButton").textContent="Create User ↗";
 $("buyerFormCancel").hidden=true;
 loadBuyers();
@@ -1301,7 +1301,7 @@ const plans=data.plans||[];
 const plan=plans.find(p=>p.slug==="lifetime")||plans[0];
 if(plan){lifetimePlanId=plan.id;$("planPrice").value=plan.price_pkr;}
 }catch(error){
-showFormMessage("priceMessage","Price load nahi hui: "+error.message,"error");
+showFormMessage("priceMessage","Price could not be loaded: "+error.message,"error");
 }
 }
 
@@ -1340,7 +1340,7 @@ banner_on:$("settingBannerOn").value,
 banner_text:$("settingBannerText").value.trim(),
 banner_end:$("settingBannerEnd").value
 });
-showFormMessage("bannerMessage","Banner saved — website par live hai.","success");
+showFormMessage("bannerMessage","Banner saved — it is live on the website.","success");
 }catch(error){
 showFormMessage("bannerMessage",error.message,"error");
 }finally{
@@ -1351,13 +1351,13 @@ button.textContent="Save Banner ↗";
 
 $("priceForm").addEventListener("submit",async e=>{
 e.preventDefault();
-if(!lifetimePlanId){showFormMessage("priceMessage","Plan load nahi hua — page refresh karein.","error");return;}
+if(!lifetimePlanId){showFormMessage("priceMessage","Plan did not load — please refresh the page.","error");return;}
 const button=$("savePriceButton");
 button.disabled=true;
 button.textContent="Saving...";
 try{
 await apiRequest(CONFIG.ENDPOINTS.planPatch(lifetimePlanId),{method:"PATCH",body:JSON.stringify({price_pkr:Number($("planPrice").value)})});
-showFormMessage("priceMessage","Price update ho gayi — website aur checkout mein nayi price live hai.","success");
+showFormMessage("priceMessage","Price updated — the new price is live on the website and in checkout.","success");
 }catch(error){
 showFormMessage("priceMessage",error.message,"error");
 }finally{
@@ -1380,13 +1380,13 @@ $("notifyForm").addEventListener("submit",async e=>{
 e.preventDefault();
 const button=$("notifyButton");
 button.disabled=true;
-button.textContent="Bhej raha hun...";
+button.textContent="Sending...";
 try{
 const data=await apiPost(CONFIG.ENDPOINTS.adminNotify,{
 title:$("notifyTitle").value.trim(),
 body:$("notifyBody").value.trim()
 });
-showFormMessage("notifyMessage","Notification bhej di gayi — in-app: "+data.inapp_recipients+" users, push: "+data.push_sent+" devices.","success");
+showFormMessage("notifyMessage","Notification sent — in-app: "+data.inapp_recipients+" users, push: "+data.push_sent+" devices.","success");
 $("notifyForm").reset();
 }catch(error){
 showFormMessage("notifyMessage",error.message,"error");
