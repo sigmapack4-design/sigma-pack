@@ -56,6 +56,17 @@ main{padding:65px 0 100px;min-height:calc(100vh - 160px)}
 .payment-row strong{color:var(--green)}
 .payment-note{font-size:11px;line-height:1.8;color:var(--muted);margin-top:17px}
 .copy-btn{background:none;border:0;color:var(--green);cursor:pointer;font-size:10px;font-weight:800;margin-left:8px}
+.form-message{font-size:11px;padding:12px;border-radius:8px;margin-top:15px;display:none}
+.form-message.success{display:block;color:var(--green);background:#b6ff4510;border:1px solid var(--border)}
+.form-message.error{display:block;color:#ff8585;background:#ff444414;border:1px solid #ff444430}
+.pw-card{margin-top:22px}
+.pw-card h3{font-size:15px;margin-bottom:6px}
+.pw-card p{font-size:11px;color:var(--muted);margin-bottom:18px}
+.pw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pw-grid label{display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-bottom:8px}
+.pw-grid input{width:100%;padding:12px 13px;background:#050805;border:1px solid #ffffff17;border-radius:9px;color:white;font:inherit;font-size:11px;outline:none}
+.pw-grid input:focus{border-color:var(--green)}
+@media(max-width:650px){.pw-grid{grid-template-columns:1fr}}
 .help-card{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:22px}
 .help-card h3{font-size:14px;margin-bottom:7px}
 .help-card p{font-size:11px;color:var(--muted)}
@@ -158,6 +169,20 @@ After payment, send your transaction screenshot to the official Sigma Pack suppo
 </div>
 </div>
 </section>
+
+<div class="glass-card pw-card">
+<h3>Change Password</h3>
+<p>Apna password badlein — current password lazmi hai.</p>
+<form id="pwForm">
+<div class="pw-grid">
+<div><label for="pwCurrent">Current Password</label><input id="pwCurrent" type="password" autocomplete="current-password" required></div>
+<div><label for="pwNew">New Password (min 8)</label><input id="pwNew" type="password" autocomplete="new-password" required minlength="8"></div>
+<div><label for="pwConfirm">Confirm New Password</label><input id="pwConfirm" type="password" autocomplete="new-password" required minlength="8"></div>
+</div>
+<button class="btn btn-primary" type="submit" id="pwButton" style="margin-top:18px">Update Password ↗</button>
+<div id="pwMessage" class="form-message"></div>
+</form>
+</div>
 
 <div class="glass-card help-card">
 <div>
@@ -313,8 +338,43 @@ $("dashboard").hidden=false;
 }
 }
 
+$("pwForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const msg=$("pwMessage");
+const btn=$("pwButton");
+if($("pwNew").value!==$("pwConfirm").value){
+msg.textContent="New password aur confirm password match nahi karte.";
+msg.className="form-message error";
+return;
+}
+btn.disabled=true;
+btn.textContent="Updating...";
+try{
+const response=await fetch(apiURL("/api/auth/change-password"),{
+method:"POST",
+headers:authHeaders(),
+body:JSON.stringify({current_password:$("pwCurrent").value,new_password:$("pwNew").value})
+});
+const data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.message||data.error||"Password change failed.");
+msg.textContent="Password updated successfully.";
+msg.className="form-message success";
+$("pwForm").reset();
+}catch(error){
+msg.textContent=error.message;
+msg.className="form-message error";
+}finally{
+btn.disabled=false;
+btn.textContent="Update Password ↗";
+}
+});
+
 $("year").textContent=new Date().getFullYear();
 init();
+</script>
+
+<script>
+try{fetch("https://sigma-pack-sigmapack4-6141s-projects.vercel.app/api/analytics/event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:location.pathname,ref:document.referrer}),keepalive:true}).catch(function(){})}catch(e){}
 </script>
 </body>
 </html>
