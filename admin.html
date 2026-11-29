@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#050705">
+<meta name="robots" content="noindex,follow">
 <title>Admin Panel — Sigma Pack</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -246,6 +247,9 @@ border-radius:15px;padding:22px;
 </button>
 <button class="side-link" data-page="profile">
 <span class="side-icon">♙</span> Profile
+</button>
+<button class="side-link" data-page="notify">
+<span class="side-icon">✉</span> Notify Users
 </button>
 </nav>
 
@@ -539,6 +543,29 @@ border-radius:15px;padding:22px;
 </div>
 </section>
 
+<section class="page-view" id="view-notify">
+<div class="page-heading">
+<div class="eyebrow">ANNOUNCEMENTS / PUSH</div>
+<h1>Notify Users</h1>
+<p>Sab buyers ko notification bhejein — dashboard mein bhi dikhegi, aur jinhon ne browser notifications ON ki hongi unko push bhi jayegi.</p>
+</div>
+<div class="glass-card form-card">
+<h3>Broadcast Notification</h3>
+<form id="notifyForm">
+<div class="field">
+<label for="notifyTitle">Title</label>
+<input id="notifyTitle" type="text" placeholder="e.g. Naye tools aa gaye!" maxlength="120" required>
+</div>
+<div class="field">
+<label for="notifyBody">Message</label>
+<input id="notifyBody" type="text" placeholder="Detail likhein..." maxlength="500" required>
+</div>
+<button class="btn btn-primary" type="submit" id="notifyButton">Send To All Users ↗</button>
+<div id="notifyMessage" class="form-message"></div>
+</form>
+</div>
+</section>
+
 </main>
 </div>
 </div>
@@ -566,6 +593,7 @@ createPromo:"/api/admin/promos",
 settings:"/api/admin/settings",
 analytics:"/api/admin/analytics",
 account:"/api/admin/account",
+adminNotify:"/api/admin/notifications",
 buyerReset:id=>"/api/admin/buyers/"+encodeURIComponent(id)+"/reset-password",
 buyerDelete:id=>"/api/admin/buyers/"+encodeURIComponent(id),
 
@@ -823,7 +851,8 @@ buyers:"Buyers Management",
 promos:"Promo Codes",
 settings:"Settings",
 visitors:"Visitors Analytics",
-profile:"Admin Profile"
+profile:"Admin Profile",
+notify:"Notify Users"
 };
 
 function navigate(page){
@@ -1152,6 +1181,26 @@ if(active)navigate(active.id.replace("view-",""));
 $("ordersRefresh").addEventListener("click",loadOrders);
 $("buyersRefresh").addEventListener("click",loadBuyers);
 $("promosRefresh").addEventListener("click",loadPromos);
+
+$("notifyForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const button=$("notifyButton");
+button.disabled=true;
+button.textContent="Bhej raha hun...";
+try{
+const data=await apiPost(CONFIG.ENDPOINTS.adminNotify,{
+title:$("notifyTitle").value.trim(),
+body:$("notifyBody").value.trim()
+});
+showFormMessage("notifyMessage","Notification bhej di gayi — in-app: "+data.inapp_recipients+" users, push: "+data.push_sent+" devices.","success");
+$("notifyForm").reset();
+}catch(error){
+showFormMessage("notifyMessage",error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent="Send To All Users ↗";
+}
+});
 
 /* INITIAL LOAD */
 if(token){

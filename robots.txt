@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /sigma-pack/login.html
+Disallow: /sigma-pack/signup.html
+Disallow: /sigma-pack/dashboard.html
+Disallow: /sigma-pack/admin.html
+
+Sitemap: https://sigmapack4-design.github.io/sigma-pack/sitemap.xml

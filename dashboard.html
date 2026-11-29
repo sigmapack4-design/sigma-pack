@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#050705">
+<meta name="robots" content="noindex,follow">
 <title>Member Dashboard — Sigma Pack</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -67,6 +68,12 @@ main{padding:65px 0 100px;min-height:calc(100vh - 160px)}
 .pw-grid input{width:100%;padding:12px 13px;background:#050805;border:1px solid #ffffff17;border-radius:9px;color:white;font:inherit;font-size:11px;outline:none}
 .pw-grid input:focus{border-color:var(--green)}
 @media(max-width:650px){.pw-grid{grid-template-columns:1fr}}
+.notif-item{padding:13px 0;border-bottom:1px solid #ffffff0d;text-align:left}
+.notif-item b{font-size:12px;display:block;margin-bottom:4px}
+.notif-item p{font-size:11px;color:var(--muted);line-height:1.7}
+.notif-item small{font-size:9px;color:var(--green)}
+.checkout-input{width:100%;padding:12px 13px;background:#050805;border:1px solid #ffffff17;border-radius:9px;color:white;font:inherit;font-size:11px;outline:none;margin-top:8px}
+.checkout-input:focus{border-color:var(--green)}
 .help-card{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:22px}
 .help-card h3{font-size:14px;margin-bottom:7px}
 .help-card p{font-size:11px;color:var(--muted)}
@@ -147,8 +154,15 @@ main{padding:45px 0 70px}
 </div>
 
 <div id="pendingContent" hidden>
-<div class="payment-box">
-<h3>Complete Your Membership Payment</h3>
+<div class="payment-box" id="orderBox">
+<h3>Checkout — Lifetime Access</h3>
+<div id="orderFormState">
+<div class="payment-row">
+<span>Plan</span><strong>Lifetime Access</strong>
+</div>
+<div class="payment-row">
+<span>Price</span><strong>Rs 1,000</strong>
+</div>
 <div class="payment-row">
 <span>Payment Method</span><strong>SadaPay</strong>
 </div>
@@ -159,13 +173,34 @@ main{padding:45px 0 70px}
 <span>Account Number</span>
 <strong>03555052009 <button class="copy-btn" id="copyNumber">COPY</button></strong>
 </div>
-<div class="payment-row">
-<span>Membership Fee</span><strong>Rs 1,000</strong>
-</div>
+<label for="promoInput" style="display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-top:16px">Promo Code (agar hai to — admin se milta hai)</label>
+<input id="promoInput" class="checkout-input" type="text" placeholder="e.g. SIGMA20" style="margin-top:8px">
+<button id="placeOrderBtn" class="btn btn-primary" style="width:100%;margin-top:16px">Place Order ↗</button>
 <p class="payment-note">
-After payment, send your transaction screenshot to the official Sigma Pack support team on WhatsApp. Your access will be activated after screenshot and payment verification.
+Pehle SadaPay par payment bhejein, phir order lagayein aur isi page par screenshot upload kar dein. Verify hote hi membership active ho jayegi — notification bhi milega.
 </p>
-<a id="supportLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="width:100%;margin-top:17px">Send Payment Screenshot on WhatsApp ↗</a>
+</div>
+<div id="orderPendingState" hidden>
+<div class="payment-row">
+<span>Order ID</span><strong id="ordId">—</strong>
+</div>
+<div class="payment-row">
+<span>Payable Amount</span><strong id="ordAmount">—</strong>
+</div>
+<div class="payment-row">
+<span>Status</span><strong style="color:#ffca65">PENDING — Verification</strong>
+</div>
+<div id="shotUploadArea">
+<label for="shotFile" style="display:block;font-size:10px;color:#c2cbc0;font-weight:700;margin-top:16px">Payment Screenshot Upload Karein</label>
+<input id="shotFile" class="checkout-input" type="file" accept="image/*">
+<button id="uploadShotBtn" class="btn btn-primary" style="width:100%;margin-top:12px">Upload Screenshot ↗</button>
+</div>
+<div id="shotSuccess" hidden>
+<p style="color:var(--green);font-size:12px;line-height:1.8;margin-top:14px">Screenshot mil gaya hai. Payment verify hote hi aapki membership active ho jayegi — yahin notification aa jayega.</p>
+</div>
+<p class="payment-note">SadaPay — Yawar Abbas — 03555052009 par payable amount bhej kar screenshot yahan upload karein.</p>
+</div>
+<div id="orderMessage" class="form-message"></div>
 </div>
 </div>
 </section>
@@ -182,6 +217,14 @@ After payment, send your transaction screenshot to the official Sigma Pack suppo
 <button class="btn btn-primary" type="submit" id="pwButton" style="margin-top:18px">Update Password ↗</button>
 <div id="pwMessage" class="form-message"></div>
 </form>
+</div>
+
+<div class="glass-card pw-card" id="notifCard">
+<h3>Notifications <span id="notifBadge" style="display:none;background:var(--green);color:#071000;font-size:9px;font-weight:900;padding:3px 8px;border-radius:12px;margin-left:6px">NEW</span></h3>
+<p>Order updates aur announcements yahan milti hain.</p>
+<div id="notifList"><p style="font-size:11px;color:var(--muted)">Loading...</p></div>
+<button id="pushBtn" class="btn btn-outline" style="margin-top:16px">Browser Notifications ON Karein</button>
+<p id="pushNote" style="font-size:10px;color:var(--muted);margin-top:10px;line-height:1.7">ON karne se order active hone aur nayi announcements ki notification seedha aapke phone/browser par milegi.</p>
 </div>
 
 <div class="glass-card help-card">
@@ -259,7 +302,8 @@ return date.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"nume
 function setSupportLinks(){
 const url="https://wa.me/"+CONFIG.SUPPORT.whatsappNumber+"?text="+encodeURIComponent("Hello Sigma Pack, I need help with my membership.");
 $("helpLink").href=url;
-$("supportLink").href=url;
+const sl=$("supportLink");
+if(sl)sl.href=url;
 }
 
 function logout(){
@@ -325,10 +369,13 @@ $("telegramLink").style.pointerEvents="none";
 }
 }else{
 $("pendingContent").hidden=false;
+const pending=(subResult.history||[]).find(o=>o.status==="pending");
+if(pending)showPendingOrder(pending.id,pending.price_pkr);
 }
 
 $("loading").hidden=true;
 $("dashboard").hidden=false;
+loadNotifications();
 
 }catch(error){
 $("loading").textContent="Unable to load your account.";
@@ -366,6 +413,136 @@ msg.className="form-message error";
 }finally{
 btn.disabled=false;
 btn.textContent="Update Password ↗";
+}
+});
+
+let currentOrderId=null;
+
+async function apiSend(path,method,body){
+const response=await fetch(apiURL(path),{
+method:method,
+headers:authHeaders(),
+body:body?JSON.stringify(body):undefined
+});
+const data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.message||data.error||"Request failed.");
+return data;
+}
+
+function orderMsg(text,type){
+const el=$("orderMessage");
+el.textContent=text;
+el.className="form-message "+type;
+}
+
+function showPendingOrder(id,amount){
+currentOrderId=id;
+$("orderFormState").hidden=true;
+$("orderPendingState").hidden=false;
+$("ordId").textContent=String(id).slice(0,8)+"...";
+$("ordAmount").textContent="Rs "+Number(amount||1000).toLocaleString();
+}
+
+$("placeOrderBtn").addEventListener("click",async()=>{
+const btn=$("placeOrderBtn");
+btn.disabled=true;
+btn.textContent="Order lag raha hai...";
+try{
+const plansData=await apiGet("/api/plans");
+const plans=plansData.plans||[];
+const plan=plans.find(p=>p.slug==="lifetime")||plans.find(p=>Number(p.months)>=1200)||plans[0];
+if(!plan)throw new Error("Plan available nahi hai — thodi dair baad try karein.");
+const payload={plan_id:plan.id};
+const promo=$("promoInput").value.trim();
+if(promo)payload.promo_code=promo;
+const res=await apiSend("/api/orders","POST",payload);
+const order=res.order||{};
+showPendingOrder(order.id,order.price_pkr);
+orderMsg("Order lag gaya! Ab neeche screenshot upload kar dein.","success");
+}catch(error){
+orderMsg(error.message,"error");
+}finally{
+btn.disabled=false;
+btn.textContent="Place Order ↗";
+}
+});
+
+$("uploadShotBtn").addEventListener("click",async()=>{
+const btn=$("uploadShotBtn");
+const file=$("shotFile").files[0];
+if(!currentOrderId){orderMsg("Pehle order lagayein.","error");return;}
+if(!file){orderMsg("Pehle screenshot wali image choose karein.","error");return;}
+btn.disabled=true;
+btn.textContent="Upload ho raha hai...";
+try{
+const dataUrl=await new Promise((resolve,reject)=>{
+const img=new Image();
+const url=URL.createObjectURL(file);
+img.onload=()=>{
+const scale=Math.min(1,1100/Math.max(img.width,img.height));
+const canvas=document.createElement("canvas");
+canvas.width=Math.round(img.width*scale);
+canvas.height=Math.round(img.height*scale);
+canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+URL.revokeObjectURL(url);
+resolve(canvas.toDataURL("image/jpeg",0.82));
+};
+img.onerror=reject;
+img.src=url;
+});
+await apiSend("/api/orders/"+currentOrderId+"/screenshot","POST",{image:dataUrl});
+$("shotUploadArea").hidden=true;
+$("shotSuccess").hidden=false;
+orderMsg("Screenshot upload ho gaya.","success");
+}catch(error){
+orderMsg(error.message,"error");
+}finally{
+btn.disabled=false;
+btn.textContent="Upload Screenshot ↗";
+}
+});
+
+async function loadNotifications(){
+try{
+const data=await apiGet("/api/notifications");
+const list=data.notifications||[];
+if(data.unread>0)$("notifBadge").style.display="inline-block";
+$("notifList").innerHTML=list.length?list.map(n=>
+'<div class="notif-item"><b>'+n.title+'</b><p>'+n.body+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></div>'
+).join(""):'<p style="font-size:11px;color:var(--muted)">Abhi koi notification nahi.</p>';
+apiSend("/api/notifications/read","POST").catch(()=>{});
+}catch{
+$("notifList").innerHTML='<p style="font-size:11px;color:var(--muted)">Notifications load nahi huin.</p>';
+}
+}
+
+function urlBase64ToUint8Array(base64String){
+const padding="=".repeat((4-base64String.length%4)%4);
+const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
+const raw=window.atob(base64);
+const arr=new Uint8Array(raw.length);
+for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);
+return arr;
+}
+
+$("pushBtn").addEventListener("click",async()=>{
+const note=$("pushNote");
+try{
+if(!("serviceWorker" in navigator)||!("PushManager" in window)){
+note.textContent="Is browser mein push notifications support nahi hain — Chrome browser use karein.";
+return;
+}
+const reg=await navigator.serviceWorker.register("sw.js");
+const cfg=await (await fetch(apiURL("/api/push/config"))).json();
+const perm=await Notification.requestPermission();
+if(perm!=="granted"){note.textContent="Permission nahi mili — browser settings se notifications allow karein.";return;}
+const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(cfg.publicKey)});
+const json=sub.toJSON();
+await apiSend("/api/push/subscribe","POST",{endpoint:json.endpoint,keys:json.keys});
+note.textContent="Notifications ON ho gayi hain! Ab har update seedha yahan milega.";
+$("pushBtn").textContent="Notifications ON Hain ✓";
+}catch(error){
+note.textContent="ON nahi ho sakin: "+error.message;
 }
 });
 
