@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050705">
+<meta name="theme-color" content="#0a0d0a">
 <title>Sigma Pack — 1100+ Premium AI Tools, Courses & Apps | Lifetime Access Rs 1,000</title>
 <meta name="description" content="Sigma Pack: lifetime access to 1100+ premium AI tools, subscriptions, courses and apps in a private Telegram VIP channel for one payment of Rs 1,000. 145+ members. ChatGPT, Claude, Canva Pro, Netflix guides and much more.">
 <meta name="keywords" content="Sigma Pack, premium AI tools Pakistan, ChatGPT Pro, Claude Pro, Canva Pro, lifetime access, Telegram VIP channel, premium courses, digital resources">
@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if(!window.THREE){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');}</script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -107,12 +108,12 @@
 
 <style>
 :root{
-  --bg:#050705;
-  --card:#0b100c;
+  --bg:#0a0d0a;
+  --card:#131a12;
   --green:#b6ff45;
   --green2:#71df27;
   --text:#f5f8f3;
-  --muted:#89918a;
+  --muted:#a9b4a9;
   --border:rgba(182,255,69,.13);
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -125,22 +126,29 @@ button{font-family:inherit}
 .glow{position:fixed;width:400px;height:400px;background:rgba(116,255,32,.055);filter:blur(100px);border-radius:50%;pointer-events:none;z-index:-1}
 .glow.one{top:0;left:-180px}
 .glow.two{bottom:0;right:-180px}
-nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);position:relative;z-index:20;background:rgba(5,7,5,.82);backdrop-filter:blur(20px)}
+nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);position:relative;z-index:20;background:rgba(10,13,10,.88);backdrop-filter:blur(20px)}
 .logo{font-size:23px;font-weight:900;letter-spacing:-1px}
 .logo span{color:var(--green)}
 .logo-icon{display:inline-grid;place-items:center;width:32px;height:32px;margin-right:7px;border:1px solid var(--green);color:var(--green);border-radius:9px;font-size:17px}
-.nav-links{display:flex;gap:32px;align-items:center}
-.nav-links a{font-size:12px;color:#b5bdb5;transition:.3s}
+.nav-links{display:none;position:absolute;top:100%;right:0;width:min(340px,92vw);background:#0e130d;padding:16px;flex-direction:column;align-items:stretch;gap:2px;border:1px solid var(--border);border-radius:0 0 14px 14px;box-shadow:0 30px 60px rgba(0,0,0,.55);z-index:60}
+.nav-links.open{display:flex}
+.nav-links a{font-size:14px;color:#c6cfc6;padding:12px 8px;border-bottom:1px solid rgba(255,255,255,.05);transition:.3s}
 .nav-links a:hover{color:var(--green)}
+.nav-actions{display:flex;gap:10px;margin-top:14px}
+.nav-actions .nav-btn{flex:1;text-align:center}
 .nav-btn,.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 23px;border-radius:9px;font-size:12px;font-weight:800;transition:.3s;cursor:pointer;border:1px solid transparent}
 .nav-btn,.btn-primary{color:#071000;background:var(--green);box-shadow:0 0 24px rgba(182,255,69,.15)}
 .nav-btn:hover,.btn-primary:hover{transform:translateY(-3px);box-shadow:0 0 35px rgba(182,255,69,.35)}
 .btn-outline{border-color:rgba(255,255,255,.16);color:white;background:rgba(255,255,255,.025)}
 .btn-outline:hover{border-color:var(--green);color:var(--green)}
-.menu-toggle{display:none;background:none;border:0;color:white;font-size:27px}
+.menu-toggle{display:inline-flex;align-items:center;justify-content:center;background:rgba(182,255,69,.06);border:1px solid var(--border);border-radius:10px;color:var(--green);font-size:22px;width:46px;height:46px;cursor:pointer;flex:none}
 /* Hero */
 .hero{min-height:690px;display:flex;align-items:center;position:relative;overflow:hidden}
 #particles{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hero-stars{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.65;background-image:radial-gradient(2px 2px at 15% 25%,rgba(182,255,69,.9),transparent 60%),radial-gradient(1.5px 1.5px at 70% 15%,rgba(255,255,255,.85),transparent 60%),radial-gradient(2px 2px at 85% 60%,rgba(182,255,69,.7),transparent 60%),radial-gradient(1.5px 1.5px at 40% 75%,rgba(255,255,255,.7),transparent 60%),radial-gradient(2.5px 2.5px at 55% 40%,rgba(182,255,69,.55),transparent 60%),radial-gradient(1.5px 1.5px at 28% 88%,rgba(255,255,255,.6),transparent 60%);background-size:430px 430px;animation:starDrift 24s ease-in-out infinite alternate}
+.hero-stars::after{content:"";position:absolute;width:340px;height:340px;right:5%;top:20%;border-radius:50%;background:radial-gradient(circle,rgba(182,255,69,.22),transparent 65%);animation:glowPulse 7s ease-in-out infinite}
+@keyframes starDrift{from{background-position:0 0}to{background-position:70px 34px}}
+@keyframes glowPulse{50%{transform:scale(1.13);opacity:.7}}
 .hero-content{position:relative;z-index:2;max-width:790px;padding:105px 0 120px}
 .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border:1px solid var(--border);background:rgba(182,255,69,.045);border-radius:30px;color:var(--green);font-size:10px;font-weight:800;letter-spacing:1.5px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 1.5s infinite}
@@ -157,7 +165,7 @@ nav{height:82px;display:flex;align-items:center;justify-content:space-between;bo
 .hero-orb:after{inset:-42px;transform:rotateX(65deg) rotateZ(65deg);opacity:.4}
 @keyframes float{50%{transform:translateY(calc(-50% - 20px)) rotate(10deg)}}
 /* Marquee */
-.marquee{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:#0a0e09;padding:22px 0;overflow:hidden}
+.marquee{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:#0e130d;padding:22px 0;overflow:hidden}
 .marquee-track{display:flex;width:max-content;animation:marquee 30s linear infinite}
 .marquee-track span{font-size:12px;font-weight:800;letter-spacing:1px;color:#b3bcb0;padding:0 27px;white-space:nowrap}
 .marquee-track span:before{content:"✳";color:var(--green);margin-right:24px}
@@ -195,7 +203,7 @@ section{padding:110px 0}
 .popular{display:inline-block;background:var(--green);color:#071000;padding:7px 14px;border-radius:30px;font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:25px}
 .price-card h3{font-size:23px}
 .price{font-size:53px;font-weight:900;letter-spacing:-3px;color:var(--green);margin:20px 0 5px}
-.price small{font-size:13px;letter-spacing:0;color:#9aa398}
+.price small{font-size:13px;letter-spacing:0;color:var(--muted)}
 .price-sub{font-size:11px;color:var(--muted)}
 .price-divider{height:1px;background:var(--border);margin:27px 0}
 .features{text-align:left;display:grid;gap:15px;margin-bottom:30px}
@@ -230,12 +238,12 @@ footer{padding:35px 0;border-top:1px solid rgba(255,255,255,.07);margin-top:100p
 .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 footer p{font-size:10px;color:var(--muted)}
 .footer-links{display:flex;gap:20px}
-.footer-links a{font-size:10px;color:#9ba49a}
+.footer-links a{font-size:10px;color:#a9b4a9}
 .footer-links a:hover{color:var(--green)}
 
 /* 3D floating logo tiles (hero) */
 .hero{perspective:1100px}
-.float-tile{position:absolute;z-index:2;display:grid;place-items:center;width:74px;height:74px;border-radius:19px;background:rgba(255,255,255,.05);border:1px solid rgba(182,255,69,.28);backdrop-filter:blur(8px);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 26px rgba(182,255,69,.10);animation:floaty 7s ease-in-out infinite;transform-style:preserve-3d}
+.float-tile{position:absolute;z-index:2;display:grid;place-items:center;width:74px;height:74px;border-radius:19px;background:linear-gradient(145deg,rgba(182,255,69,.14),rgba(255,255,255,.04));border:1px solid rgba(182,255,69,.28);backdrop-filter:blur(8px);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 26px rgba(182,255,69,.10);animation:floaty 7s ease-in-out infinite;transform-style:preserve-3d}
 .float-tile i{font-style:normal;font-weight:900;font-size:19px;color:var(--green);position:absolute}
 .float-tile img{width:42px;height:42px;border-radius:10px;position:relative;z-index:1}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(-5deg) rotateY(14deg)}50%{transform:translateY(-17px) rotate(6deg) rotateY(-16deg)}}
@@ -315,26 +323,23 @@ html,body{overflow-x:hidden;overflow-x:clip}
   .reveal{opacity:1;transform:none}
 }
 @media (max-width:900px){
-  .hero-orb{right:-100px;opacity:.3}
+  .hero-orb{right:-70px;opacity:.55}
   .grid{grid-template-columns:repeat(2,1fr)}
   .stats-grid{grid-template-columns:repeat(2,1fr);row-gap:35px}
 }
 @media (max-width:650px){
   nav{height:70px}
-  .nav-links{display:none;position:absolute;top:70px;left:0;width:100%;background:#080c08;padding:25px;flex-direction:column;align-items:flex-start;border-bottom:1px solid var(--border)}
-  .nav-links.open{display:flex}
-  .nav-btn{display:none}
-  .menu-toggle{display:block}
+  .nav-links{left:0;right:0;width:100%}
   .hero{min-height:650px}
   .hero-content{padding:90px 0}
   .hero h1{letter-spacing:-2.5px}
   .hero p{font-size:13px}
-  .hero-orb{width:220px;height:220px;right:-100px;top:30%;opacity:.23}
+  .hero-orb{width:220px;height:220px;right:-75px;top:30%;opacity:.5}
   section{padding:80px 0}
   .grid{grid-template-columns:repeat(2,1fr);gap:10px}
   .glass-card{padding:17px}
   .glass-card h3{font-size:12px}
-  .glass-card p{font-size:10px}
+  .glass-card p{font-size:11.5px;line-height:1.65}
   .steps,.reviews{grid-template-columns:1fr}
   .step{padding:24px}
   .price-card{padding:30px 22px}
@@ -366,15 +371,18 @@ html,body{overflow-x:hidden;overflow-x:clip}
     <a href="#pricing">Pricing</a>
     <a href="#reviews">Reviews</a>
     <a href="#faq">FAQ</a>
+    <div class="nav-actions">
+      <a href="login.html" class="nav-btn" style="background:transparent;color:var(--green);border-color:var(--border);box-shadow:none">Login</a>
+      <a href="signup.html" class="nav-btn">Get Lifetime Access ↗</a>
+    </div>
   </div>
 
-  <a href="login.html" class="nav-btn" style="background:transparent;color:var(--green);border-color:var(--border);box-shadow:none">Login</a>
-  <a href="signup.html" class="nav-btn">Get Lifetime Access ↗</a>
-  <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
 </nav>
 
 <!-- HERO -->
 <header class="hero container">
+  <div class="hero-stars" aria-hidden="true"></div>
   <canvas id="particles"></canvas>
   <div class="hero-orb"></div>
   <div class="float-tile ft1"><i>C</i><img src="https://www.google.com/s2/favicons?domain=chatgpt.com&sz=64" alt="ChatGPT" loading="lazy" onerror="this.remove()"></div>
@@ -688,7 +696,9 @@ const navLinks = document.getElementById('navLinks');
 
 menuToggle.addEventListener('click', () => {
   navLinks.classList.toggle('open');
-  menuToggle.textContent = navLinks.classList.contains('open') ? '✕' : '☰';
+  const isOpen = navLinks.classList.contains('open');
+  menuToggle.textContent = isOpen ? '✕' : '☰';
+  menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 });
 
 navLinks.querySelectorAll('a').forEach(a => {
@@ -725,6 +735,20 @@ const revealObserver = new IntersectionObserver(entries => {
 document.querySelectorAll('.reveal').forEach(el => {
   revealObserver.observe(el);
 });
+
+// Safety net (position-aware): if the observer is slow, reveal whatever is
+// already inside the viewport so content/animations never stay stuck hidden.
+function revealInView() {
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight * .95 && r.bottom > 0) {
+      el.classList.add('visible');
+      revealObserver.unobserve(el);
+    }
+  });
+}
+window.addEventListener('load', () => setTimeout(revealInView, 500));
+setTimeout(revealInView, 2200);
 
 // Animated counters
 const counterObserver = new IntersectionObserver(entries => {
@@ -797,7 +821,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
     camera.position.z = 75;
 
     renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.setSize(window.innerWidth, window.innerHeight);
 
     const positions = new Float32Array(count * 3);
@@ -813,9 +837,9 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
     const material = new THREE.PointsMaterial({
       color: 0xb6ff45,
-      size: .16,
+      size: .34,
       transparent: true,
-      opacity: .7,
+      opacity: .85,
       blending: THREE.AdditiveBlending
     });
 
